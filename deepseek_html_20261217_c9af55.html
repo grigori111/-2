@@ -1,0 +1,1395 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#7C3AED">
+<title>Рядом — доска объявлений</title>
+<link rel="manifest" href="./manifest.json">
+<link rel="icon" href="./icons/icon-192.png">
+<link rel="apple-touch-icon" href="./icons/icon-192.png">
+<style>
+*{margin:0;padding:0;box-sizing:border-box;font-family:'Segoe UI',Roboto,system-ui,sans-serif}
+body{background:#f6f4fb;color:#1a1a1a;line-height:1.4;transition:background .2s,color .2s}
+body.dark{background:#121218;color:#e8e8f0}
+body.dark header.site,body.dark .card,body.dark .modal,body.dark .item-view,body.dark .seller-profile,body.dark .chats-panel,body.dark .advanced-filters,body.dark .map-section,body.dark .support-panel,body.dark footer.site{background:#1e1b2e;color:#e8e8f0;border-color:#2d2746}
+body.dark .card-title,body.dark .item-info h1{color:#e8e8f0}
+body.dark .search-bar,body.dark input,body.dark select,body.dark textarea{background:#2a2540;border-color:#3d3658;color:#e8e8f0}
+body.dark .category-chip,body.dark .qf-chip{background:#1e1b2e;border-color:#3d3658;color:#e8e8f0}
+body.dark .category-chip.active,body.dark .qf-chip.active{background:#7c3aed;color:#fff}
+body.dark .footer-col a,body.dark .results-count,body.dark .card-meta{color:#9aa3af}
+body.dark .chat-msg.other .chat-bubble{background:#2a2540;color:#e8e8f0;border-color:#3d3658}
+body.dark .chat-messages{background:#121218}
+:root{--purple:#7c3aed;--purple-dark:#5b21b6;--purple-light:#ede9fe;--yellow:#facc15;--yellow-dark:#eab308;--red:#ef4444;--green:#22c55e;--gray:#6b7280;--orange:#f97316}
+.hidden{display:none!important}
+.container{max-width:1280px;margin:0 auto;padding:0 16px}
+.theme-btn{position:fixed;bottom:16px;right:16px;z-index:4000;width:44px;height:44px;border-radius:50%;background:#1e1b2e;color:#fff;border:none;font-size:20px;cursor:pointer;box-shadow:0 4px 16px rgba(0,0,0,.3)}
+header.site{background:#fff;box-shadow:0 2px 8px rgba(124,58,237,.08);position:sticky;top:0;z-index:100}
+.header-inner{display:flex;align-items:center;gap:16px;padding:10px 0;flex-wrap:wrap}
+.logo{font-size:24px;font-weight:700;color:var(--purple);letter-spacing:-.5px;flex-shrink:0;text-decoration:none;cursor:pointer}
+.logo span{color:#1a1a1a}
+body.dark .logo span{color:#fff}
+.search-wrap{flex:1;min-width:220px;position:relative}
+.search-bar{display:flex;background:#f1eefb;border-radius:10px;overflow:hidden;border:1px solid #e0d9f7}
+.search-bar input{flex:1;padding:10px 14px;border:none;background:transparent;font-size:14px;outline:none}
+.search-bar button{background:var(--purple);border:none;color:#fff;padding:0 20px;font-weight:600;font-size:14px;cursor:pointer}
+.search-suggestions{position:absolute;top:100%;left:0;right:0;background:#fff;border-radius:10px;box-shadow:0 8px 24px rgba(0,0,0,.15);margin-top:4px;z-index:200;max-height:280px;overflow-y:auto;border:1px solid #e0d9f7}
+body.dark .search-suggestions{background:#1e1b2e;border-color:#3d3658}
+.suggestion{padding:10px 14px;font-size:14px;cursor:pointer;display:flex;justify-content:space-between;align-items:center}
+.suggestion:hover{background:#f1eefb}
+.suggestion .hint{font-size:11px;color:var(--gray)}
+.nav-actions{display:flex;gap:10px;align-items:center;flex-shrink:0}
+.nav-actions a{text-decoration:none;color:#1a1a1a;font-weight:500;font-size:14px;cursor:pointer;position:relative}
+body.dark .nav-actions a{color:#e8e8f0}
+.nav-actions a:hover{color:var(--purple)}
+.btn-post{background:var(--yellow);color:#1a1a1a!important;padding:8px 16px;border-radius:10px;font-weight:700}
+.nav-icon{width:38px;height:38px;border-radius:50%;background:#f1eefb;display:flex;align-items:center;justify-content:center;font-size:18px;cursor:pointer;position:relative;border:none}
+body.dark .nav-icon{background:#2a2540;color:#e8e8f0}
+.nav-icon:hover{background:#e0d9f7}
+.badge-dot{position:absolute;top:-2px;right:-2px;background:var(--red);color:#fff;font-size:10px;font-weight:700;min-width:18px;height:18px;border-radius:9px;display:flex;align-items:center;justify-content:center;padding:0 4px}
+.user-menu{display:flex;align-items:center;gap:8px;background:var(--purple-light);padding:6px 12px;border-radius:10px;font-size:13px;font-weight:600;color:var(--purple-dark);cursor:pointer}
+.user-avatar{width:26px;height:26px;border-radius:50%;background:var(--purple);color:#fff;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700}
+.ad-banner{margin:14px 0 0;background:linear-gradient(120deg,#7c3aed 0%,#9d6bf0 55%,#facc15 100%);border-radius:16px;overflow:hidden;position:relative;min-height:100px;display:flex;align-items:center;justify-content:space-between;gap:20px;padding:20px 32px;color:#fff;box-shadow:0 6px 20px rgba(124,58,237,.25)}
+.ad-banner::before{content:'';position:absolute;right:-60px;top:-60px;width:220px;height:220px;background:rgba(255,255,255,.12);border-radius:50%}
+.ad-content{position:relative;z-index:1}
+.ad-tag{display:inline-block;background:var(--yellow);color:#1a1a1a;font-size:10px;font-weight:700;padding:2px 8px;border-radius:20px;margin-bottom:8px;text-transform:uppercase}
+.ad-title{font-size:20px;font-weight:700;line-height:1.2;margin-bottom:4px}
+.ad-text{font-size:13px;opacity:.9;max-width:480px}
+.ad-btn{position:relative;z-index:1;flex-shrink:0;background:#fff;color:var(--purple-dark);border:none;padding:10px 22px;border-radius:10px;font-size:14px;font-weight:700;cursor:pointer;white-space:nowrap}
+.ad-close{position:absolute;top:8px;right:12px;background:rgba(255,255,255,.2);border:none;color:#fff;width:24px;height:24px;border-radius:50%;font-size:14px;cursor:pointer;z-index:2}
+.quick-filters{display:flex;gap:8px;overflow-x:auto;padding:12px 0;margin-bottom:4px}
+.qf-chip{flex-shrink:0;background:#fff;border:1px solid #e0d9f7;border-radius:20px;padding:6px 14px;font-size:13px;font-weight:500;cursor:pointer;white-space:nowrap;display:flex;align-items:center;gap:6px}
+.qf-chip.active{background:var(--purple);border-color:var(--purple);color:#fff}
+.categories{margin:16px 0 12px;display:flex;gap:10px;overflow-x:auto;padding-bottom:6px}
+.category-chip{flex-shrink:0;background:#fff;border:1px solid #e0d9f7;border-radius:40px;padding:8px 18px;font-size:13px;font-weight:500;cursor:pointer;white-space:nowrap}
+.category-chip:hover,.category-chip.active{background:var(--purple);border-color:var(--purple);color:#fff}
+.toolbar{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:14px}
+.toolbar-left{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.results-count{font-size:13px;color:var(--gray)}
+select{padding:7px 12px;border-radius:8px;border:1px solid #e0d9f7;background:#fff;font-size:13px;cursor:pointer;outline:none}
+.filter-btn{background:#fff;border:1px solid #e0d9f7;border-radius:8px;padding:7px 14px;font-size:13px;font-weight:600;cursor:pointer;display:flex;align-items:center;gap:6px}
+body.dark .filter-btn{background:#1e1b2e;border-color:#3d3658;color:#e8e8f0}
+.filter-btn.active{background:var(--purple);color:#fff;border-color:var(--purple)}
+.advanced-filters{background:#fff;border-radius:12px;padding:16px;margin-bottom:14px;border:1px solid #efeaf9;display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px}
+.filter-field{display:flex;flex-direction:column;gap:4px}
+.filter-field label{font-size:12px;font-weight:600;color:var(--gray)}
+.filter-field input,.filter-field select{padding:8px 12px;border:1px solid #e0d9f7;border-radius:8px;font-size:13px;outline:none;background:#fff}
+.range-row{display:flex;gap:8px;align-items:center}
+.range-row input{flex:1;min-width:70px}
+.filter-actions{display:flex;gap:8px;align-items:flex-end}
+.listings{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:16px;padding-bottom:30px}
+.card{background:#fff;border-radius:14px;overflow:hidden;box-shadow:0 2px 8px rgba(124,58,237,.06);transition:transform .2s,box-shadow .2s;cursor:pointer;display:flex;flex-direction:column;border:1px solid #efeaf9;text-decoration:none;color:inherit;position:relative}
+.card:hover{transform:translateY(-4px);box-shadow:0 12px 24px rgba(124,58,237,.15)}
+.card-promoted{border:2px solid var(--yellow)}
+.card-img{height:160px;background:linear-gradient(135deg,#ede9fe 0%,#fef9c3 100%);display:flex;align-items:center;justify-content:center;font-size:48px;position:relative;overflow:hidden}
+.card-img img{width:100%;height:100%;object-fit:cover}
+.card-badge{position:absolute;top:10px;left:10px;background:var(--yellow);color:#1a1a1a;font-size:10px;font-weight:700;padding:3px 8px;border-radius:20px;z-index:1}
+.card-plan-tag{position:absolute;top:10px;right:36px;background:rgba(124,58,237,.95);color:#fff;font-size:9px;font-weight:700;padding:3px 8px;border-radius:20px;text-transform:uppercase;z-index:1}
+.card-plan-tag.premium{background:linear-gradient(90deg,#7c3aed,#facc15);color:#1a1a1a}
+.fav-btn{position:absolute;top:8px;right:8px;width:28px;height:28px;border-radius:50%;background:rgba(255,255,255,.9);border:none;cursor:pointer;font-size:15px;display:flex;align-items:center;justify-content:center;z-index:2;transition:transform .15s}
+.fav-btn:hover{transform:scale(1.15)}
+.fav-btn.active{background:var(--red);color:#fff}
+.card-body{padding:12px 14px 14px;display:flex;flex-direction:column;flex:1}
+.card-price{font-size:18px;font-weight:700;color:var(--purple-dark);margin-bottom:4px}
+.card-title{font-size:14px;font-weight:500;margin-bottom:6px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.card-meta{margin-top:auto;font-size:11px;color:var(--gray);display:flex;align-items:center;gap:5px;flex-wrap:wrap}
+.card-meta .dot{width:3px;height:3px;background:#cbd5e0;border-radius:50%}
+.distance-tag{color:var(--green);font-weight:600}
+.load-more-wrap{text-align:center;margin:6px 0 30px}
+.load-more{background:#fff;border:1px solid #e0d9f7;padding:10px 30px;border-radius:10px;font-size:14px;font-weight:500;color:var(--purple-dark);cursor:pointer}
+.map-section{margin:0 0 30px;background:#fff;border-radius:14px;padding:20px;border:1px solid #efeaf9}
+.map-section h2{font-size:18px;margin-bottom:4px;color:var(--purple-dark)}
+.map-section p{font-size:13px;color:var(--gray);margin-bottom:12px}
+.map-frame{width:100%;height:340px;border:none;border-radius:12px;background:#ede9fe}
+.breadcrumbs{margin:20px 0 12px}
+.breadcrumbs a{text-decoration:none;color:var(--gray);font-size:13px;cursor:pointer}
+.item-view{display:grid;grid-template-columns:1.2fr 1fr;gap:28px;background:#fff;border-radius:14px;padding:24px;border:1px solid #efeaf9;margin-bottom:40px}
+.gallery{position:relative}
+.gallery-main{height:360px;border-radius:12px;background:linear-gradient(135deg,#ede9fe 0%,#fef9c3 100%);display:flex;align-items:center;justify-content:center;font-size:100px;overflow:hidden;position:relative}
+.gallery-main img{width:100%;height:100%;object-fit:cover}
+.gallery-thumbs{display:flex;gap:8px;margin-top:10px;overflow-x:auto}
+.gallery-thumb{width:60px;height:60px;border-radius:8px;object-fit:cover;cursor:pointer;border:2px solid transparent;flex-shrink:0}
+.gallery-thumb.active{border-color:var(--purple)}
+.gallery-nav{position:absolute;top:50%;transform:translateY(-50%);width:36px;height:36px;border-radius:50%;background:rgba(255,255,255,.9);border:none;cursor:pointer;font-size:18px;display:flex;align-items:center;justify-content:center;z-index:2}
+.gallery-nav.prev{left:10px}
+.gallery-nav.next{right:10px}
+.item-info h1{font-size:24px;line-height:1.2;margin-bottom:10px}
+.item-price{font-size:28px;font-weight:700;margin-bottom:16px;color:var(--purple-dark)}
+.item-meta{display:flex;flex-direction:column;gap:6px;color:var(--gray);font-size:13px;margin-bottom:20px}
+.item-actions{display:flex;gap:8px;margin-bottom:20px}
+.item-actions .btn-call,.item-actions .btn-msg{flex:1}
+.item-seller{border-top:1px solid #efeaf9;padding-top:16px}
+.item-seller-row{display:flex;gap:12px;align-items:center;margin-bottom:10px;cursor:pointer}
+.item-seller-avatar{width:48px;height:48px;border-radius:50%;background:var(--purple);color:#fff;display:flex;align-items:center;justify-content:center;font-size:18px;font-weight:700}
+.item-seller-info{flex:1}
+.item-seller-name{font-weight:600;font-size:15px;display:flex;align-items:center;gap:6px}
+.item-seller-rating{display:flex;align-items:center;gap:4px;font-size:12px;color:var(--gray)}
+.stars{color:var(--yellow)}
+.stars-empty{color:#d1d5db}
+.item-seller-meta{font-size:12px;color:var(--gray)}
+.verified-badge{display:inline-block;background:#dcfce7;color:#16a34a;font-size:10px;font-weight:700;padding:2px 6px;border-radius:10px;text-transform:uppercase}
+.similar-section{margin:20px 0 40px}
+.similar-section h2{font-size:18px;margin-bottom:12px;color:var(--purple-dark)}
+.views-tag{font-size:11px;color:var(--gray);background:#f1eefb;padding:3px 8px;border-radius:20px;display:inline-block;margin-top:8px}
+.btn-call{background:var(--yellow);color:#1a1a1a;border:none;padding:12px 20px;border-radius:10px;font-size:14px;font-weight:700;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:6px}
+.btn-msg{background:var(--purple);color:#fff;border:none;padding:12px 20px;border-radius:10px;font-size:14px;font-weight:700;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:6px}
+.seller-profile{background:#fff;border-radius:14px;padding:24px;margin-bottom:20px;border:1px solid #efeaf9}
+.seller-header{display:flex;gap:16px;align-items:center;margin-bottom:16px}
+.seller-avatar{width:72px;height:72px;border-radius:50%;background:var(--purple);color:#fff;display:flex;align-items:center;justify-content:center;font-size:28px;font-weight:700;flex-shrink:0}
+.seller-info h1{font-size:22px;margin-bottom:6px}
+.seller-stats{display:flex;gap:16px;flex-wrap:wrap;font-size:13px;color:var(--gray)}
+.reviews-list{margin-top:16px}
+.review-item{background:#f8f5ff;border-radius:10px;padding:12px;margin-bottom:8px}
+.review-header{display:flex;justify-content:space-between;margin-bottom:4px;font-size:13px}
+.review-text{font-size:13px;color:var(--gray)}
+.review-form{margin-top:12px;background:#f8f5ff;border-radius:10px;padding:14px}
+.star-picker{display:flex;gap:4px;font-size:24px;cursor:pointer;margin-bottom:8px}
+.star-picker span{color:#d1d5db}
+.star-picker span.active,.star-picker span:hover{color:var(--yellow)}
+.chats-panel{background:#fff;border-radius:14px;margin-bottom:20px;border:1px solid #efeaf9;overflow:hidden}
+.chat-tabs{display:flex;border-bottom:1px solid #efeaf9}
+.chat-tab{flex:1;padding:12px;text-align:center;font-size:14px;font-weight:600;cursor:pointer;color:var(--gray);border-bottom:2px solid transparent}
+.chat-tab.active{color:var(--purple);border-bottom-color:var(--purple)}
+.chat-list{padding:12px}
+.chat-item{display:flex;gap:10px;padding:10px;border-radius:10px;cursor:pointer;margin-bottom:6px}
+.chat-item:hover{background:#f1eefb}
+.chat-item.unread{background:#f8f5ff}
+.chat-avatar{width:40px;height:40px;border-radius:50%;background:var(--purple);color:#fff;display:flex;align-items:center;justify-content:center;font-weight:700;flex-shrink:0}
+.chat-info{flex:1;min-width:0}
+.chat-name{font-weight:600;font-size:14px;display:flex;justify-content:space-between;gap:6px}
+.chat-preview{font-size:12px;color:var(--gray);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.chat-time{font-size:11px;color:var(--gray);flex-shrink:0}
+.chat-unread{background:var(--red);color:#fff;font-size:11px;font-weight:700;min-width:18px;height:18px;border-radius:9px;display:flex;align-items:center;justify-content:center;padding:0 5px}
+.chat-messages{flex:1;overflow-y:auto;padding:16px;background:#f6f4fb;min-height:280px;max-height:400px}
+.chat-msg{margin-bottom:10px;display:flex}
+.chat-msg.me{justify-content:flex-end}
+.chat-bubble{max-width:70%;padding:8px 12px;border-radius:12px;font-size:13px;line-height:1.4}
+.chat-msg.me .chat-bubble{background:var(--purple);color:#fff;border-bottom-right-radius:4px}
+.chat-msg.other .chat-bubble{background:#fff;color:#1a1a1a;border-bottom-left-radius:4px;border:1px solid #efeaf9}
+.chat-bubble-time{font-size:10px;opacity:.7;margin-top:2px;display:block}
+.chat-input-row{display:flex;gap:8px;padding:10px;border-top:1px solid #efeaf9}
+.chat-input-row input{flex:1;padding:10px 14px;border:1px solid #e0d9f7;border-radius:10px;font-size:14px;outline:none}
+.chat-input-row button{background:var(--purple);color:#fff;border:none;padding:10px 20px;border-radius:10px;font-size:14px;font-weight:600;cursor:pointer}
+.chat-listing-ref{padding:10px 14px;background:#f1eefb;border-bottom:1px solid #efeaf9;font-size:12px;display:flex;align-items:center;gap:10px;cursor:pointer}
+.chat-listing-ref b{color:var(--purple-dark)}
+.modal-overlay{position:fixed;inset:0;background:rgba(30,10,60,.55);display:none;align-items:center;justify-content:center;z-index:1000;padding:12px}
+.modal-overlay.open{display:flex}
+.modal{background:#fff;border-radius:14px;padding:24px;width:100%;max-width:480px;position:relative;max-height:92vh;overflow-y:auto}
+.modal-close{position:absolute;top:12px;right:16px;background:none;border:none;font-size:24px;color:#9aa3af;cursor:pointer}
+.modal h2{font-size:20px;margin-bottom:16px;color:var(--purple-dark)}
+.modal label{display:block;font-size:12px;font-weight:500;color:#4b5563;margin:10px 0 4px}
+.modal input,.modal select,.modal textarea{width:100%;padding:10px 12px;border:1px solid #e0d9f7;border-radius:10px;font-size:14px;outline:none;background:#fff;font-family:inherit}
+.modal textarea{resize:vertical;min-height:70px}
+.btn-submit{width:100%;margin-top:18px;background:var(--purple);color:#fff;border:none;padding:12px;border-radius:10px;font-size:14px;font-weight:700;cursor:pointer}
+.btn-secondary{width:100%;margin-top:8px;background:#fff;color:var(--purple-dark);border:1px solid #e0d9f7;padding:12px;border-radius:10px;font-size:14px;font-weight:600;cursor:pointer}
+.auth-input-row{display:flex;gap:8px}
+.auth-input-row input{flex:1}
+.code-demo{margin-top:10px;background:var(--purple-light);border:1px dashed var(--purple);border-radius:10px;padding:8px 12px;font-size:13px;color:var(--purple-dark)}
+.code-demo b{font-size:16px;letter-spacing:2px}
+.plan-list{display:flex;flex-direction:column;gap:8px;margin-top:6px}
+.plan-option{display:flex;align-items:flex-start;gap:10px;padding:12px;border:2px solid #e0d9f7;border-radius:10px;cursor:pointer;background:#fff}
+.plan-option.selected{border-color:var(--purple);background:var(--purple-light)}
+.plan-option input[type="radio"]{width:auto;accent-color:var(--purple)}
+.plan-name{font-weight:700;font-size:14px}
+.plan-desc{font-size:11px;color:var(--gray)}
+.plan-price{font-weight:700;font-size:15px;color:var(--purple-dark);white-space:nowrap}
+.plan-price.free{color:#16a34a}
+.photo-upload-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:6px}
+.photo-slot{aspect-ratio:1;border:2px dashed #e0d9f7;border-radius:10px;display:flex;align-items:center;justify-content:center;cursor:pointer;position:relative;background:#f8f5ff}
+.photo-slot input{display:none}
+.photo-slot img{width:100%;height:100%;object-fit:cover;border-radius:8px}
+.photo-slot .remove{position:absolute;top:2px;right:2px;background:rgba(0,0,0,.6);color:#fff;border:none;width:20px;height:20px;border-radius:50%;font-size:12px;cursor:pointer;display:none;align-items:center;justify-content:center}
+.photo-slot.filled .remove{display:flex}
+.photo-slot .plus{font-size:20px;color:var(--purple)}
+.report-reasons{display:flex;flex-direction:column;gap:6px;margin-top:8px}
+.report-reason{display:flex;align-items:center;gap:8px;padding:10px 12px;border:1px solid #e0d9f7;border-radius:10px;cursor:pointer;font-size:13px}
+.report-reason input{width:auto;accent-color:var(--purple)}
+.toast{position:fixed;bottom:80px;right:20px;background:#1e1b2e;color:#fff;padding:12px 18px;border-radius:10px;font-size:13px;font-weight:500;box-shadow:0 8px 24px rgba(0,0,0,.2);z-index:3000;opacity:0;transform:translateY(20px);transition:all .3s;pointer-events:none;max-width:360px}
+.toast.show{opacity:1;transform:translateY(0)}
+.toast.error{background:var(--red)}
+.toast.success{background:var(--green)}
+.chip-row{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}
+.chip{background:#fff;border:1px solid #e0d9f7;border-radius:20px;padding:5px 12px;font-size:12px;cursor:pointer}
+footer.site{background:#fff;border-top:1px solid #efeaf9;padding:28px 0;margin-top:20px}
+.footer-inner{display:flex;justify-content:space-between;flex-wrap:wrap;gap:20px}
+.footer-col h4{font-size:14px;margin-bottom:10px}
+.footer-col a{display:block;text-decoration:none;color:var(--gray);font-size:13px;margin-bottom:6px;cursor:pointer}
+.footer-copy{text-align:center;color:#9aa3af;font-size:12px;margin-top:24px;padding-top:16px;border-top:1px solid #efeaf9}
+.section-title{font-size:18px;margin:20px 0 12px;color:var(--purple-dark);display:flex;justify-content:space-between;align-items:center}
+.support-fab{position:fixed;bottom:70px;right:16px;z-index:4001;width:52px;height:52px;border-radius:50%;background:linear-gradient(135deg,#7c3aed,#5b21b6);color:#fff;border:none;font-size:22px;cursor:pointer;box-shadow:0 6px 20px rgba(124,58,237,.4);display:flex;align-items:center;justify-content:center}
+.support-fab .support-badge{position:absolute;top:-2px;right:-2px;background:var(--red);color:#fff;font-size:10px;font-weight:700;min-width:18px;height:18px;border-radius:9px;display:flex;align-items:center;justify-content:center;padding:0 4px;border:2px solid #fff}
+.support-panel{position:fixed;bottom:70px;right:16px;z-index:4002;width:340px;max-width:calc(100vw - 32px);height:480px;max-height:calc(100vh - 100px);background:#fff;border-radius:16px;box-shadow:0 12px 40px rgba(0,0,0,.25);display:none;flex-direction:column;overflow:hidden}
+.support-panel.open{display:flex}
+.support-header{background:linear-gradient(135deg,#7c3aed,#5b21b6);color:#fff;padding:14px 16px;display:flex;justify-content:space-between;align-items:center;flex-shrink:0}
+.support-header h3{font-size:15px;font-weight:700;display:flex;align-items:center;gap:6px}
+.support-header .status{font-size:11px;opacity:.85;font-weight:400;display:block;margin-top:2px}
+.support-header button{background:rgba(255,255,255,.2);border:none;color:#fff;width:28px;height:28px;border-radius:50%;font-size:16px;cursor:pointer}
+.support-messages{flex:1;overflow-y:auto;padding:14px;background:#f6f4fb;display:flex;flex-direction:column;gap:8px}
+.support-msg{max-width:80%;padding:8px 12px;border-radius:14px;font-size:13px;line-height:1.4}
+.support-msg.me{align-self:flex-end;background:var(--purple);color:#fff;border-bottom-right-radius:4px}
+.support-msg.support{align-self:flex-start;background:#fff;border-bottom-left-radius:4px;border:1px solid #efeaf9}
+.support-msg.system{align-self:center;background:transparent;color:var(--gray);font-size:11px;padding:2px 8px}
+.support-msg-time{font-size:10px;opacity:.65;margin-top:2px;display:block}
+.support-quick{display:flex;gap:6px;flex-wrap:wrap;padding:0 14px 8px;background:#f6f4fb}
+.support-quick button{background:#fff;border:1px solid #e0d9f7;border-radius:14px;padding:5px 10px;font-size:11px;cursor:pointer;color:var(--purple-dark);font-weight:500}
+.support-input-row{display:flex;gap:6px;padding:10px;border-top:1px solid #efeaf9;background:#fff;flex-shrink:0}
+.support-input-row input{flex:1;padding:10px 12px;border:1px solid #e0d9f7;border-radius:10px;font-size:13px;outline:none}
+.support-input-row button{background:var(--purple);color:#fff;border:none;padding:10px 14px;border-radius:10px;font-size:13px;font-weight:600;cursor:pointer}
+@media(max-width:860px){
+  .item-view{grid-template-columns:1fr;padding:16px}
+  .gallery-main{height:240px;font-size:64px}
+  .item-info h1{font-size:20px}
+  .item-price{font-size:24px}
+  .ad-banner{flex-direction:column;align-items:flex-start;padding:18px;gap:12px}
+  .ad-title{font-size:18px}
+  .map-frame{height:260px}
+}
+@media(max-width:700px){
+  .header-inner{gap:10px}
+  .logo{font-size:20px}
+  .search-bar button{padding:0 14px}
+  .nav-actions a:not(.btn-post):not(.user-menu){display:none}
+  .listings{grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+  .card-img{height:120px;font-size:34px}
+  .card-price{font-size:15px}
+  .card-title{font-size:12px}
+  .ad-banner{min-height:auto;padding:14px}
+  .ad-title{font-size:15px}
+  .ad-text{font-size:12px}
+  .map-section{padding:14px}
+  .map-frame{height:220px}
+  .seller-header{flex-direction:column;text-align:center}
+  .photo-upload-grid{grid-template-columns:repeat(3,1fr)}
+  .support-panel{width:calc(100vw - 16px);right:8px;bottom:70px;height:70vh}
+  .support-fab{bottom:70px;right:8px}
+}
+</style>
+</head>
+<body>
+
+<button class="theme-btn" onclick="toggleTheme()" title="Тема">🌓</button>
+
+<header class="site">
+  <div class="container header-inner">
+    <a class="logo" id="logoLink">Ряд<span>ом</span></a>
+    <div class="search-wrap">
+      <div class="search-bar">
+        <input type="text" id="searchInput" placeholder="Что ищете? Например, iPhone 15" autocomplete="off">
+        <button id="searchBtn">Найти</button>
+      </div>
+      <div class="search-suggestions hidden" id="searchSuggestions"></div>
+    </div>
+    <div class="nav-actions">
+      <button class="nav-icon" id="cityBtn" title="Город" onclick="openCityModal()">🏙️</button>
+      <button class="nav-icon" id="favBtn" title="Избранное" onclick="openFavorites()">♡<span class="badge-dot hidden" id="favCount">0</span></button>
+      <button class="nav-icon" id="chatBtn" title="Чаты" onclick="openChats()">💬<span class="badge-dot hidden" id="chatUnread">0</span></button>
+      <a id="loginLink">Войти</a>
+      <div class="user-menu hidden" id="userMenu">
+        <div class="user-avatar" id="userAvatar">+7</div>
+        <span id="userPhone">+7 (900) 000-00-00</span>
+      </div>
+      <a class="btn-post" id="openModalBtn">+ Подать</a>
+    </div>
+  </div>
+</header>
+
+<main class="container">
+  <div class="ad-banner" id="adBanner">
+    <button class="ad-close" id="adClose">&times;</button>
+    <div class="ad-content">
+      <span class="ad-tag" id="adTag">Реклама</span>
+      <div class="ad-title" id="adTitleEl"></div>
+      <div class="ad-text" id="adTextEl"></div>
+    </div>
+    <button class="ad-btn" id="adBtn"></button>
+  </div>
+
+  <section id="homePage">
+    <div class="quick-filters" id="quickFilters"></div>
+    <div class="categories" id="categories"></div>
+    <div class="toolbar">
+      <div class="toolbar-left">
+        <div class="results-count" id="resultsCount">Найдено: 0</div>
+        <select id="citySelect" title="Город"><option value="Все города">Все города</option></select>
+        <button class="filter-btn" id="filterToggleBtn" onclick="toggleAdvancedFilters()">⚙️ Фильтры</button>
+        <button class="filter-btn" id="nearMeBtn" onclick="toggleNearMe()">📍 Рядом</button>
+      </div>
+      <select id="sortSelect">
+        <option value="default">По умолчанию</option>
+        <option value="price-asc">Сначала дешевле</option>
+        <option value="price-desc">Сначала дороже</option>
+        <option value="date-desc">Сначала новые</option>
+        <option value="popular">Популярные</option>
+      </select>
+    </div>
+    <div class="advanced-filters hidden" id="advancedFilters"></div>
+    <div class="chip-row" id="savedSearches"></div>
+    <div class="listings" id="listings"></div>
+    <div class="load-more-wrap">
+      <button class="load-more" id="loadMoreBtn">Показать ещё</button>
+    </div>
+    <div class="map-section" id="mapSection">
+      <h2>Объявления на карте</h2>
+      <p id="mapCaption">Показаны объявления по всей России.</p>
+      <iframe class="map-frame" id="mapFrame" loading="lazy"></iframe>
+    </div>
+    <div class="similar-section hidden" id="recommendedSection">
+      <h2>💡 Вам может понравиться</h2>
+      <div class="listings" id="recommendedListings"></div>
+    </div>
+  </section>
+
+  <section id="itemPage" class="hidden">
+    <div class="breadcrumbs"><a id="backLink">← Все объявления</a></div>
+    <div id="itemView"></div>
+    <div class="similar-section" id="similarSection">
+      <h2>Похожие объявления</h2>
+      <div class="listings" id="similarListings"></div>
+    </div>
+  </section>
+
+  <section id="sellerPage" class="hidden">
+    <div class="breadcrumbs"><a onclick="location.hash='#/'">← Все объявления</a></div>
+    <div id="sellerView"></div>
+    <div class="section-title">Объявления продавца</div>
+    <div class="listings" id="sellerListings"></div>
+  </section>
+
+  <section id="favoritesPage" class="hidden">
+    <div class="breadcrumbs"><a onclick="location.hash='#/'">← Все объявления</a></div>
+    <div class="section-title">♥ Избранное</div>
+    <div class="listings" id="favoritesListings"></div>
+  </section>
+
+  <section id="chatsPage" class="hidden">
+    <div class="breadcrumbs"><a onclick="location.hash='#/'">← Все объявления</a></div>
+    <div class="section-title">💬 Чаты</div>
+    <div class="chats-panel" id="chatsPanel"></div>
+  </section>
+
+  <section id="historyPage" class="hidden">
+    <div class="breadcrumbs"><a onclick="location.hash='#/'">← Все объявления</a></div>
+    <div class="section-title">🕒 История просмотров</div>
+    <div class="listings" id="historyListings"></div>
+  </section>
+
+  <section id="draftsPage" class="hidden">
+    <div class="breadcrumbs"><a onclick="location.hash='#/'">← Все объявления</a></div>
+    <div class="section-title">📝 Мои черновики</div>
+    <div class="listings" id="myDraftsListings"></div>
+  </section>
+</main>
+
+<footer class="site">
+  <div class="container">
+    <div class="footer-inner">
+      <div class="footer-col">
+        <h4>Компания</h4>
+        <a>О нас</a><a>Блог</a>
+        <a href="./admin.html" style="cursor:pointer">Админ-панель</a>
+      </div>
+      <div class="footer-col"><h4>Помощь</h4><a>Правила</a><a>Безопасность</a><a>Поддержка</a></div>
+      <div class="footer-col"><h4>Сервисы</h4><a>Авто</a><a>Недвижимость</a><a>Электроника</a></div>
+      <div class="footer-col"><h4>Контакты</h4><a id="footerPhone"></a><a id="footerEmail"></a><a id="footerAddress"></a></div>
+    </div>
+    <div class="footer-copy" id="footerCopy"></div>
+  </div>
+</footer>
+
+<!-- Модалки -->
+<div class="modal-overlay" id="postModal">
+  <div class="modal">
+    <button class="modal-close" onclick="closeModal('postModal')">&times;</button>
+    <h2>Подать объявление</h2>
+    <form id="postForm">
+      <label>Фотографии (до 6)</label>
+      <div class="photo-upload-grid" id="photoGrid"></div>
+      <label>Название</label>
+      <input type="text" id="postTitle" required maxlength="100" placeholder="Например, iPhone 15 Pro">
+      <label>Цена, ₽</label>
+      <input type="number" id="postPrice" required min="0" placeholder="89000">
+      <label>Категория</label>
+      <select id="postCategory"></select>
+      <label>Подкатегория</label>
+      <select id="postSubcategory" required></select>
+      <div id="postAttributes"></div>
+      <label>Город</label>
+      <select id="postCity"></select>
+      <label>Описание</label>
+      <textarea id="postDesc" placeholder="Опишите товар..."></textarea>
+      <div id="planSection">
+        <label>Тариф</label>
+        <div class="plan-list" id="planList"></div>
+      </div>
+      <button type="submit" class="btn-submit">Опубликовать</button>
+      <button type="button" class="btn-secondary" onclick="saveAsDraft()">💾 Сохранить как черновик</button>
+    </form>
+  </div>
+</div>
+
+<div class="modal-overlay" id="authOverlay">
+  <div class="modal">
+    <button class="modal-close" onclick="closeModal('authOverlay')">&times;</button>
+    <div id="authStep1">
+      <h2>Вход по телефону</h2>
+      <p style="font-size:13px;color:var(--gray);margin-bottom:12px">Введите номер — мы отправим код подтверждения.</p>
+      <label>Номер телефона</label>
+      <div class="auth-input-row">
+        <input type="tel" id="authPhone" placeholder="+7 (900) 000-00-00" maxlength="18">
+      </div>
+      <button class="btn-submit" onclick="authSendCode()">Получить код</button>
+    </div>
+    <div id="authStep2" class="hidden">
+      <h2>Введите код</h2>
+      <p style="font-size:13px;color:var(--gray);margin-bottom:12px">Код отправлен на номер <b id="authPhonePreview"></b></p>
+      <label>Код из SMS</label>
+      <input type="text" id="authCode" inputmode="numeric" maxlength="4" placeholder="1234">
+      <div class="code-demo">Демо-режим: ваш код — <b id="authCodeDemo">0000</b></div>
+      <button class="btn-submit" onclick="authConfirm()">Войти</button>
+      <button class="btn-secondary" onclick="authBack()">Изменить номер</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal-overlay" id="cityModal">
+  <div class="modal">
+    <button class="modal-close" onclick="closeModal('cityModal')">&times;</button>
+    <h2>Выберите город</h2>
+    <input type="text" id="citySearch" placeholder="Поиск города..." oninput="renderCityModalList()" style="margin-bottom:10px">
+    <div id="cityModalList" style="max-height:360px;overflow-y:auto"></div>
+  </div>
+</div>
+
+<div class="modal-overlay" id="reportModal">
+  <div class="modal">
+    <button class="modal-close" onclick="closeModal('reportModal')">&times;</button>
+    <h2>Пожаловаться</h2>
+    <p id="reportTarget" style="font-size:13px;color:var(--gray);margin-bottom:10px"></p>
+    <label>Причина</label>
+    <div class="report-reasons" id="reportReasons"></div>
+    <label>Комментарий (необязательно)</label>
+    <textarea id="reportComment"></textarea>
+    <button class="btn-submit" style="background:var(--red)" onclick="submitReport()">Отправить жалобу</button>
+  </div>
+</div>
+
+<button class="support-fab" id="supportFab" onclick="toggleSupport()" title="Поддержка">💬<span class="support-badge hidden" id="supportBadge">0</span></button>
+
+<div class="support-panel" id="supportPanel">
+  <div class="support-header">
+    <div>
+      <h3>💬 Поддержка «Рядом»</h3>
+      <span class="status">● Онлайн · отвечаем за 5 минут</span>
+    </div>
+    <button onclick="toggleSupport()">×</button>
+  </div>
+  <div class="support-messages" id="supportMessages"></div>
+  <div class="support-quick" id="supportQuick">
+    <button onclick="sendQuickSupport('Как разместить объявление?')">Как разместить?</button>
+    <button onclick="sendQuickSupport('Как связаться с продавцом?')">Связаться с продавцом</button>
+    <button onclick="sendQuickSupport('Как удалить объявление?')">Удалить объявление</button>
+    <button onclick="sendQuickSupport('Проблема с оплатой')">Проблема с оплатой</button>
+  </div>
+  <div class="support-input-row">
+    <input type="text" id="supportInput" placeholder="Напишите сообщение..." onkeydown="if(event.key==='Enter')sendSupportMessage()">
+    <button onclick="sendSupportMessage()">➤</button>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+const SETTINGS_KEY='ryadom_settings_v1';
+const PLANS_KEY='ryadom_plans_v1';
+const STORAGE_KEY='ryadom_user_listings_v1';
+const BASE_LISTINGS_KEY='ryadom_base_listings_v1';
+const AUTH_KEY='ryadom_auth_phone_v1';
+const USERS_KEY='ryadom_users_v1';
+const BANNERS_KEY='ryadom_banners_v1';
+const FAVORITES_KEY='ryadom_favorites_v1';
+const VIEWED_KEY='ryadom_viewed_v1';
+const CHATS_KEY='ryadom_chats_v1';
+const REVIEWS_KEY='ryadom_reviews_v1';
+const REPORTS_KEY='ryadom_reports_v1';
+const STATS_KEY='ryadom_listing_stats_v1';
+const SEARCH_HISTORY_KEY='ryadom_search_history_v1';
+const SAVED_SEARCHES_KEY='ryadom_saved_searches_v1';
+const PHOTOS_KEY='ryadom_photos_v1';
+const THEME_KEY='ryadom_theme_v1';
+const CITY_KEY='ryadom_city_v1';
+const SUPPORT_KEY='ryadom_support_chats_v1';
+
+const DEFAULT_SETTINGS={siteName:'Рядом',slogan:'Доска объявлений',description:'Доска объявлений',lang:'ru',phone:'+7 (800) 000-00-00',email:'support@ryadom.ru',address:'Москва, ул. Примерная, 1',sellerPhone:'+7 (900) 000-00-00',vk:'',tg:'',wa:'',bannersEnabled:true,maxListings:50,maxTitle:100,pageSize:8,maxPrice:100000000,moderation:false,guestView:true,requireAuth:true,showMap:true,showPlans:true,payLinkStandard:'',payLinkPremium:'',payMode:'link'};
+const DEFAULT_PLANS=[{id:'free',name:'Бесплатное',price:0,desc:'Стандартное размещение.',badge:'',promoted:false,duration:7},{id:'standard',name:'Стандарт',price:199,desc:'Бейдж «ТОРГ» и выделение.',badge:'ТОРГ',promoted:false,duration:14},{id:'premium',name:'Премиум',price:499,desc:'Поднятие вверх, жёлтая рамка и бейдж «СРОЧНО».',badge:'СРОЧНО',promoted:true,duration:30}];
+const DEFAULT_BANNERS=[{id:'banner-1',enabled:true,tag:'Реклама',title:'Продаёшь или покупаешь? Всё рядом — на «Рядом»',text:'Разместите объявление бесплатно за 2 минуты и получите первых покупателей уже сегодня.',btnText:'Разместить бесплатно',btnLink:'#',btnAction:'openPostModal',gradientFrom:'#7c3aed',gradientVia:'#9d6bf0',gradientTo:'#facc15',btnColor:'#ffffff',btnTextColor:'#5b21b6',closable:true,bgType:'gradient',image:null,overlayOpacity:40,overlayColor:'#000000'}];
+const CITIES=['Москва','Санкт-Петербург','Новосибирск','Екатеринбург','Казань','Нижний Новгород','Челябинск','Самара','Омск','Ростов-на-Дону','Уфа','Красноярск','Воронеж','Пермь','Волгоград','Краснодар','Саратов','Тюмень','Тольятти','Ижевск','Барнаул','Ульяновск','Иркутск','Хабаровск','Ярославль','Владивосток','Махачкала','Томск','Оренбург','Кемерово','Сочи','Тула','Чита','Саранск','Чебоксары','Калининград','Курск','Тверь','Магнитогорск','Ставрополь','Белгород','Архангельск','Владимир','Севастополь','Симферополь','Керчь','Евпатория','Ялта','Феодосия','Удалённо'];
+const CITY_COORDS={'Москва':[37.6173,55.7558],'Санкт-Петербург':[30.3351,59.9343],'Новосибирск':[82.9346,55.0084],'Екатеринбург':[60.6122,56.8389],'Казань':[49.1221,55.7887],'Краснодар':[38.9769,45.0355],'Самара':[50.15,53.2],'Челябинск':[61.4035,55.1644],'Уфа':[55.9721,54.7388],'Воронеж':[39.2003,51.672],'Пермь':[56.2294,58.0105],'Ростов-на-Дону':[39.7015,47.2357],'Иркутск':[104.2963,52.287],'Омск':[73.3682,54.9885],'Сочи':[39.7308,43.5855],'Тула':[37.6178,54.1961],'Удалённо':[37.6173,55.7558],'Севастополь':[33.5254,44.6166],'Симферополь':[34.1,44.9521],'Керчь':[36.4745,45.3531],'Евпатория':[33.3667,45.1905],'Ялта':[34.1667,44.4952],'Феодосия':[35.3833,45.0333]};
+
+const CATEGORY_TREE={
+  'Электроника':{icon:'📱',subcategories:{
+    'Телефоны':{fields:[{id:'brand',label:'Бренд',type:'select',options:['Apple','Samsung','Xiaomi','Huawei','Realme','Другой']},{id:'model',label:'Модель',type:'text'},{id:'storage',label:'Память',type:'select',options:['32 ГБ','64 ГБ','128 ГБ','256 ГБ','512 ГБ','1 ТБ']},{id:'color',label:'Цвет',type:'select',options:['Чёрный','Белый','Серый','Синий','Красный','Зелёный','Золотой','Другой']},{id:'condition',label:'Состояние',type:'select',options:['Новое','Б/у','На запчасти']}]},
+    'Ноутбуки':{fields:[{id:'brand',label:'Бренд',type:'select',options:['Apple','Lenovo','HP','ASUS','Acer','Dell','MSI','Huawei','Другой']},{id:'screen',label:'Диагональ',type:'select',options:['11"','13"','14"','15"','16"','17"']},{id:'ram',label:'ОЗУ',type:'select',options:['4 ГБ','8 ГБ','16 ГБ','32 ГБ','64 ГБ']},{id:'ssd',label:'Накопитель',type:'select',options:['128 ГБ','256 ГБ','512 ГБ','1 ТБ','2 ТБ']},{id:'condition',label:'Состояние',type:'select',options:['Новое','Б/у']}]},
+    'Планшеты':{fields:[{id:'brand',label:'Бренд',type:'select',options:['Apple','Samsung','Huawei','Xiaomi','Другой']},{id:'storage',label:'Память',type:'select',options:['32 ГБ','64 ГБ','128 ГБ','256 ГБ','512 ГБ']},{id:'condition',label:'Состояние',type:'select',options:['Новое','Б/у']}]},
+    'ТВ и аудио':{fields:[{id:'brand',label:'Бренд',type:'select',options:['Samsung','LG','Sony','Xiaomi','Philips','JBL','Другой']},{id:'screen',label:'Диагональ',type:'select',options:['До 32"','32-43"','43-55"','55-65"','65"+']},{id:'condition',label:'Состояние',type:'select',options:['Новое','Б/у']}]},
+    'Игры и приставки':{fields:[{id:'platform',label:'Платформа',type:'select',options:['PlayStation','Xbox','Nintendo','PC','Другое']},{id:'condition',label:'Состояние',type:'select',options:['Новое','Б/у']}]},
+    'Фото и видео':{fields:[{id:'brand',label:'Бренд',type:'select',options:['Canon','Nikon','Sony','Fujifilm','GoPro','DJI','Другой']},{id:'condition',label:'Состояние',type:'select',options:['Новое','Б/у']}]},
+    'Умный дом':{fields:[{id:'brand',label:'Бренд',type:'select',options:['Xiaomi','Yandex','Apple','Samsung','Другой']},{id:'condition',label:'Состояние',type:'select',options:['Новое','Б/у']}]}
+  }},
+  'Транспорт':{icon:'🚗',subcategories:{
+    'Автомобили':{fields:[{id:'brand',label:'Марка',type:'select',options:['Toyota','Kia','Hyundai','Lada','BMW','Mercedes','Audi','Volkswagen','Nissan','Mazda','Ford','Chevrolet','Renault','Skoda','Другая']},{id:'model',label:'Модель',type:'text'},{id:'year',label:'Год выпуска',type:'number'},{id:'mileage',label:'Пробег, км',type:'number'},{id:'transmission',label:'КПП',type:'select',options:['Автомат','Механика','Робот','Вариатор']},{id:'drive',label:'Привод',type:'select',options:['Передний','Задний','Полный']},{id:'body',label:'Кузов',type:'select',options:['Седан','Хэтчбек','Кроссовер','Внедорожник','Универсал','Купе','Минивэн']},{id:'wheel',label:'Руль',type:'select',options:['Левый','Правый']},{id:'condition',label:'Состояние',type:'select',options:['Отличное','Хорошее','Требует ремонта']}]},
+    'Мотоциклы':{fields:[{id:'brand',label:'Марка',type:'select',options:['Honda','Yamaha','Kawasaki','Suzuki','BMW','KTM','Другая']},{id:'year',label:'Год',type:'number'},{id:'engine',label:'Объём, см³',type:'number'},{id:'mileage',label:'Пробег, км',type:'number'}]},
+    'Скутеры':{fields:[{id:'brand',label:'Марка',type:'select',options:['Honda','Yamaha','SYM','Vespa','Другая']},{id:'year',label:'Год',type:'number'},{id:'engine',label:'Объём, см³',type:'number'}]},
+    'Велосипеды':{fields:[{id:'type',label:'Тип',type:'select',options:['Горный','Шоссейный','Городской','Детский','BMX','Гибрид']},{id:'brand',label:'Бренд',type:'select',options:['Stels','Forward','Merida','Giant','Trek','Specialized','Другой']},{id:'wheel',label:'Колёса',type:'select',options:['20"','24"','26"','27.5"','28"','29"']},{id:'speeds',label:'Скорости',type:'select',options:['1','7','21','24','27','30']},{id:'condition',label:'Состояние',type:'select',options:['Новое','Б/у']}]},
+    'Запчасти':{fields:[{id:'brand',label:'Марка авто',type:'text'},{id:'partType',label:'Тип запчасти',type:'select',options:['Двигатель','КПП','Кузов','Салон','Электрика','Подвеска','Тормоза','Другое']},{id:'condition',label:'Состояние',type:'select',options:['Новое','Б/у']}]},
+    'Шины и диски':{fields:[{id:'diameter',label:'Диаметр',type:'select',options:['R13','R14','R15','R16','R17','R18','R19','R20','R21+']},{id:'season',label:'Сезон',type:'select',options:['Летние','Зимние','Всесезонные']},{id:'condition',label:'Состояние',type:'select',options:['Новые','Б/у']}]},
+    'Водный транспорт':{fields:[{id:'type',label:'Тип',type:'select',options:['Лодка','Катер','Яхта','Гидроцикл','Каяк']},{id:'year',label:'Год',type:'number'}]}
+  }},
+  'Недвижимость':{icon:'🏠',subcategories:{
+    'Квартиры':{fields:[{id:'rooms',label:'Комнат',type:'select',options:['Студия','1','2','3','4','5+']},{id:'area',label:'Площадь, м²',type:'number'},{id:'floor',label:'Этаж',type:'number'},{id:'floors',label:'Этажность',type:'number'},{id:'houseType',label:'Тип дома',type:'select',options:['Кирпичный','Панельный','Монолит','Деревянный','Другой']},{id:'renovation',label:'Ремонт',type:'select',options:['Без ремонта','Косметический','Евро','Дизайнерский']},{id:'balcony',label:'Балкон',type:'select',options:['Есть','Нет']},{id:'furniture',label:'Мебель',type:'select',options:['Есть','Нет','Частично']}]},
+    'Комнаты':{fields:[{id:'area',label:'Площадь, м²',type:'number'},{id:'floor',label:'Этаж',type:'number'},{id:'furniture',label:'Мебель',type:'select',options:['Есть','Нет']}]},
+    'Дома и дачи':{fields:[{id:'area',label:'Площадь, м²',type:'number'},{id:'landArea',label:'Участок, соток',type:'number'},{id:'floors',label:'Этажей',type:'select',options:['1','2','3+']},{id:'material',label:'Материал',type:'select',options:['Кирпич','Дерево','Брус','Газобетон','Другой']},{id:'heating',label:'Отопление',type:'select',options:['Газ','Электричество','Твёрдое топливо','Нет']}]},
+    'Земля':{fields:[{id:'landArea',label:'Площадь, соток',type:'number'},{id:'purpose',label:'Назначение',type:'select',options:['ИЖС','СНТ','ЛПХ','Коммерческое']}]},
+    'Гаражи':{fields:[{id:'area',label:'Площадь, м²',type:'number'},{id:'type',label:'Тип',type:'select',options:['Капитальный','Металлический','Подземный']}]},
+    'Коммерческая':{fields:[{id:'area',label:'Площадь, м²',type:'number'},{id:'type',label:'Тип',type:'select',options:['Офис','Торговое','Склад','Производство','ПСН']}]}
+  }},
+  'Работа':{icon:'💼',subcategories:{
+    'Вакансии':{fields:[{id:'employment',label:'Занятость',type:'select',options:['Полная','Частичная','Удалённо','Вахта']},{id:'schedule',label:'График',type:'select',options:['5/2','2/2','Сменный','Гибкий']},{id:'experience',label:'Опыт',type:'select',options:['Без опыта','1-3 года','3-6 лет','6+ лет']},{id:'salaryPeriod',label:'Период',type:'select',options:['В месяц','В час','За смену']}]},
+    'Резюме':{fields:[{id:'experience',label:'Опыт',type:'select',options:['Без опыта','1-3 года','3-6 лет','6+ лет']},{id:'education',label:'Образование',type:'select',options:['Среднее','Высшее','Неоконченное высшее']},{id:'employment',label:'Занятость',type:'select',options:['Полная','Частичная','Удалённо']}]},
+    'Подработка':{fields:[{id:'employment',label:'Тип',type:'select',options:['Разово','На день','На неделю','Подряд']},{id:'salaryPeriod',label:'Оплата',type:'select',options:['В час','За смену','За задачу']}]},
+    'Удалённая работа':{fields:[{id:'employment',label:'Занятость',type:'select',options:['Полная','Частичная','Проект']},{id:'experience',label:'Опыт',type:'select',options:['Без опыта','1-3 года','3-6 лет','6+ лет']}]}
+  }},
+  'Услуги':{icon:'🔧',subcategories:{
+    'Ремонт и строительство':{fields:[{id:'serviceType',label:'Тип услуг',type:'select',options:['Ремонт квартир','Сантехника','Электрика','Отделка','Строительство домов','Кровля','Другое']},{id:'experience',label:'Опыт, лет',type:'number'},{id:'trip',label:'Выезд',type:'select',options:['Есть','Нет']}]},
+    'Красота и здоровье':{fields:[{id:'serviceType',label:'Тип услуг',type:'select',options:['Парикмахер','Маникюр','Массаж','Косметология','Фитнес','Другое']},{id:'atHome',label:'На дому',type:'select',options:['Да','Нет']}]},
+    'Обучение':{fields:[{id:'subject',label:'Предмет',type:'text'},{id:'format',label:'Формат',type:'select',options:['Онлайн','Офлайн','Группа','Индивидуально']},{id:'experience',label:'Опыт, лет',type:'number'}]},
+    'Автоуслуги':{fields:[{id:'serviceType',label:'Тип услуг',type:'select',options:['Ремонт','Диагностика','Шиномонтаж','Мойка','Эвакуация','Другое']},{id:'trip',label:'Выезд',type:'select',options:['Есть','Нет']}]},
+    'IT и дизайн':{fields:[{id:'serviceType',label:'Тип услуг',type:'select',options:['Сайты','Приложения','Дизайн','SEO','Реклама','Другое']},{id:'experience',label:'Опыт, лет',type:'number'}]},
+    'Фото и видео':{fields:[{id:'serviceType',label:'Тип услуг',type:'select',options:['Фотосъёмка','Видеосъёмка','Монтаж','Обработка']},{id:'trip',label:'Выезд',type:'select',options:['Есть','Нет']}]},
+    'Переводы':{fields:[{id:'language',label:'Язык',type:'select',options:['Английский','Немецкий','Французский','Китайский','Другой']},{id:'format',label:'Формат',type:'select',options:['Устный','Письменный','Синхронный']}]}
+  }},
+  'Личные вещи':{icon:'👕',subcategories:{
+    'Одежда':{fields:[{id:'gender',label:'Пол',type:'select',options:['Мужское','Женское','Унисекс','Детское']},{id:'size',label:'Размер',type:'select',options:['XS','S','M','L','XL','XXL','Другой']},{id:'brand',label:'Бренд',type:'text'},{id:'condition',label:'Состояние',type:'select',options:['Новое','Б/у']}]},
+    'Обувь':{fields:[{id:'gender',label:'Пол',type:'select',options:['Мужское','Женское','Детское']},{id:'size',label:'Размер',type:'text'},{id:'brand',label:'Бренд',type:'text'},{id:'condition',label:'Состояние',type:'select',options:['Новое','Б/у']}]},
+    'Аксессуары':{fields:[{id:'type',label:'Тип',type:'select',options:['Сумки','Ремни','Головные уборы','Шарфы','Другое']},{id:'brand',label:'Бренд',type:'text'},{id:'condition',label:'Состояние',type:'select',options:['Новое','Б/у']}]},
+    'Детские товары':{fields:[{id:'age',label:'Возраст',type:'select',options:['0-1','1-3','3-6','6-10','10+']},{id:'type',label:'Тип',type:'select',options:['Коляски','Кроватки','Игрушки','Одежда','Питание','Другое']},{id:'condition',label:'Состояние',type:'select',options:['Новое','Б/у']}]},
+    'Часы и украшения':{fields:[{id:'brand',label:'Бренд',type:'text'},{id:'type',label:'Тип',type:'select',options:['Часы','Кольца','Серьги','Цепочки','Браслеты']},{id:'condition',label:'Состояние',type:'select',options:['Новое','Б/у']}]}
+  }},
+  'Дом и сад':{icon:'🛋',subcategories:{
+    'Мебель':{fields:[{id:'type',label:'Тип',type:'select',options:['Диваны','Кровати','Столы','Стулья','Шкафы','Комоды','Другое']},{id:'material',label:'Материал',type:'select',options:['Дерево','ДСП','МДФ','Металл','Ткань','Кожа']},{id:'condition',label:'Состояние',type:'select',options:['Новое','Б/у']}]},
+    'Бытовая техника':{fields:[{id:'type',label:'Тип',type:'select',options:['Холодильники','Стиральные машины','Пылесосы','Микроволновки','Плиты','Другое']},{id:'brand',label:'Бренд',type:'text'},{id:'condition',label:'Состояние',type:'select',options:['Новое','Б/у']}]},
+    'Посуда':{fields:[{id:'type',label:'Тип',type:'select',options:['Наборы','Кастрюли','Сковороды','Чайники','Другое']},{id:'material',label:'Материал',type:'select',options:['Стекло','Керамика','Металл','Пластик']},{id:'condition',label:'Состояние',type:'select',options:['Новое','Б/у']}]},
+    'Текстиль':{fields:[{id:'type',label:'Тип',type:'select',options:['Постельное бельё','Шторы','Покрывала','Полотенца']},{id:'condition',label:'Состояние',type:'select',options:['Новое','Б/у']}]},
+    'Сад и огород':{fields:[{id:'type',label:'Тип',type:'select',options:['Растения','Семена','Инструменты','Грунт','Удобрения']},{id:'condition',label:'Состояние',type:'select',options:['Новое','Б/у']}]},
+    'Инструменты':{fields:[{id:'type',label:'Тип',type:'select',options:['Электроинструмент','Ручной инструмент','Станки','Другое']},{id:'brand',label:'Бренд',type:'text'},{id:'condition',label:'Состояние',type:'select',options:['Новое','Б/у']}]}
+  }},
+  'Хобби':{icon:'🎸',subcategories:{
+    'Музыкальные инструменты':{fields:[{id:'type',label:'Тип',type:'select',options:['Гитары','Клавишные','Ударные','Духовые','Струнные','Другое']},{id:'brand',label:'Бренд',type:'text'},{id:'condition',label:'Состояние',type:'select',options:['Новое','Б/у']}]},
+    'Спорт и отдых':{fields:[{id:'type',label:'Тип',type:'select',options:['Тренажёры','Мячи','Туризм','Рыбалка','Охота','Другое']},{id:'condition',label:'Состояние',type:'select',options:['Новое','Б/у']}]},
+    'Книги и журналы':{fields:[{id:'genre',label:'Жанр',type:'select',options:['Художественная','Учебная','Научная','Детская','Комиксы','Другое']},{id:'condition',label:'Состояние',type:'select',options:['Новое','Б/у']}]},
+    'Коллекционирование':{fields:[{id:'type',label:'Тип',type:'select',options:['Монеты','Марки','Карточки','Фигурки','Другое']},{id:'condition',label:'Состояние',type:'select',options:['Новое','Б/у']}]},
+    'Настольные игры':{fields:[{id:'type',label:'Тип',type:'select',options:['Стратегии','Карточные','Викторины','Детские','Другое']},{id:'condition',label:'Состояние',type:'select',options:['Новое','Б/у']}]},
+    'Туризм':{fields:[{id:'type',label:'Тип',type:'select',options:['Палатки','Рюкзаки','Спальники','Костровое','Другое']},{id:'condition',label:'Состояние',type:'select',options:['Новое','Б/у']}]}
+  }}
+};
+const REPORT_REASONS=['Мошенничество','Запрещённый товар','Спам или реклама','Оскорбления','Неверная цена','Другое'];
+
+const BASE_LISTINGS=[
+  {id:1,title:'iPhone 15 Pro Max 256 ГБ, как новый',price:89000,category:'Электроника',subcategory:'Телефоны',city:'Москва',date:'Сегодня',badge:'ТОРГ',icon:'📱',plan:'free',status:'approved',attributes:{brand:'Apple',model:'iPhone 15 Pro Max',storage:'256 ГБ',color:'Чёрный',condition:'Б/у'},sellerPhone:'+7 (900) 111-11-11'},
+  {id:2,title:'MacBook Air M2 13" 2024, 8/256',price:95000,category:'Электроника',subcategory:'Ноутбуки',city:'Санкт-Петербург',date:'Вчера',badge:'',icon:'💻',plan:'free',status:'approved',attributes:{brand:'Apple',screen:'13"',ram:'8 ГБ',ssd:'256 ГБ',condition:'Новое'},sellerPhone:'+7 (900) 222-22-22'},
+  {id:3,title:'Toyota Camry 2021, 2.5 AT, 45 000 км',price:2450000,category:'Транспорт',subcategory:'Автомобили',city:'Казань',date:'2 дня назад',badge:'СРОЧНО',icon:'🚗',plan:'premium',status:'approved',attributes:{brand:'Toyota',model:'Camry',year:2021,mileage:45000,transmission:'Автомат',drive:'Передний',body:'Седан',wheel:'Левый',condition:'Отличное'},sellerPhone:'+7 (900) 333-33-33'},
+  {id:4,title:'2-к квартира 54 м², 7/12 этаж',price:6800000,category:'Недвижимость',subcategory:'Квартиры',city:'Москва',date:'Сегодня',badge:'',icon:'🏠',plan:'standard',status:'approved',attributes:{rooms:'2',area:54,floor:7,floors:12,houseType:'Кирпичный',renovation:'Евро',balcony:'Есть',furniture:'Нет'},sellerPhone:'+7 (900) 444-44-44'},
+  {id:5,title:'PlayStation 5 Slim + 2 геймпада',price:48000,category:'Электроника',subcategory:'Игры и приставки',city:'Екатеринбург',date:'3 дня назад',badge:'ТОРГ',icon:'🎮',plan:'standard',status:'approved',attributes:{platform:'PlayStation',condition:'Б/у'},sellerPhone:'+7 (900) 555-55-55'},
+  {id:6,title:'Диван-кровать IKEA, б/у',price:12000,category:'Дом и сад',subcategory:'Мебель',city:'Новосибирск',date:'Вчера',badge:'',icon:'🛋️',plan:'free',status:'approved',attributes:{type:'Диваны',material:'Ткань',condition:'Б/у'},sellerPhone:'+7 (900) 666-66-66'},
+  {id:7,title:'Велосипед горный Stels Navigator',price:18500,category:'Транспорт',subcategory:'Велосипеды',city:'Краснодар',date:'Сегодня',badge:'',icon:'🚲',plan:'free',status:'approved',attributes:{type:'Горный',brand:'Stels',wheel:'26"',speeds:'21',condition:'Б/у'},sellerPhone:'+7 (900) 777-77-77'},
+  {id:8,title:'Куртка мужская зимняя, размер 52',price:4500,category:'Личные вещи',subcategory:'Одежда',city:'Самара',date:'4 дня назад',badge:'',icon:'🧥',plan:'free',status:'approved',attributes:{gender:'Мужское',size:'XXL',brand:'',condition:'Б/у'},sellerPhone:'+7 (900) 888-88-88'},
+  {id:9,title:'Ремонт квартир под ключ',price:15000,category:'Услуги',subcategory:'Ремонт и строительство',city:'Москва',date:'Сегодня',badge:'',icon:'🔧',plan:'premium',status:'approved',attributes:{serviceType:'Ремонт квартир',experience:10,trip:'Есть'},sellerPhone:'+7 (900) 999-99-99'},
+  {id:10,title:'Вакансия: frontend-разработчик (React)',price:180000,category:'Работа',subcategory:'Вакансии',city:'Удалённо',date:'Вчера',badge:'НОВОЕ',icon:'💼',plan:'standard',status:'approved',attributes:{employment:'Удалённо',schedule:'5/2',experience:'1-3 года',salaryPeriod:'В месяц'},sellerPhone:'+7 (901) 111-11-11'},
+  {id:11,title:'Samsung Galaxy S24 Ultra 512 ГБ',price:102000,category:'Электроника',subcategory:'Телефоны',city:'Уфа',date:'Сегодня',badge:'',icon:'📱',plan:'free',status:'approved',attributes:{brand:'Samsung',model:'Galaxy S24 Ultra',storage:'512 ГБ',color:'Чёрный',condition:'Новое'},sellerPhone:'+7 (901) 222-22-22'},
+  {id:12,title:'Kia Rio 2019, 1.6 AT, 68 000 км',price:1090000,category:'Транспорт',subcategory:'Автомобили',city:'Воронеж',date:'3 дня назад',badge:'',icon:'🚗',plan:'free',status:'approved',attributes:{brand:'Kia',model:'Rio',year:2019,mileage:68000,transmission:'Автомат',drive:'Передний',body:'Седан',wheel:'Левый',condition:'Хорошее'},sellerPhone:'+7 (901) 333-33-33'},
+  {id:13,title:'1-к квартира 36 м², 3/5 этаж',price:3900000,category:'Недвижимость',subcategory:'Квартиры',city:'Пермь',date:'Вчера',badge:'ТОРГ',icon:'🏠',plan:'standard',status:'approved',attributes:{rooms:'1',area:36,floor:3,floors:5,houseType:'Панельный',renovation:'Косметический',balcony:'Нет',furniture:'Есть'},sellerPhone:'+7 (901) 444-44-44'},
+  {id:14,title:'Настольная лампа, регулируемая',price:1500,category:'Дом и сад',subcategory:'Мебель',city:'Тула',date:'Сегодня',badge:'',icon:'💡',plan:'free',status:'approved',attributes:{type:'Другое',material:'Металл',condition:'Б/у'},sellerPhone:'+7 (901) 555-55-55'},
+  {id:15,title:'Гитара акустическая Yamaha F310',price:11000,category:'Хобби',subcategory:'Музыкальные инструменты',city:'Ростов-на-Дону',date:'2 дня назад',badge:'',icon:'🎸',plan:'free',status:'approved',attributes:{type:'Гитары',brand:'Yamaha',condition:'Б/у'},sellerPhone:'+7 (901) 666-66-66'},
+  {id:16,title:'Кресло офисное с подлокотниками',price:3200,category:'Дом и сад',subcategory:'Мебель',city:'Челябинск',date:'Сегодня',badge:'',icon:'🪑',plan:'free',status:'approved',attributes:{type:'Стулья',material:'Ткань',condition:'Б/у'},sellerPhone:'+7 (901) 777-77-77'},
+  {id:17,title:'Вакансия: SMM-менеджер',price:65000,category:'Работа',subcategory:'Вакансии',city:'Санкт-Петербург',date:'Вчера',badge:'',icon:'📈',plan:'free',status:'approved',attributes:{employment:'Полная',schedule:'5/2',experience:'1-3 года',salaryPeriod:'В месяц'},sellerPhone:'+7 (901) 888-88-88'},
+  {id:18,title:'Кроссовки Nike Air Max, 43 размер',price:6500,category:'Личные вещи',subcategory:'Обувь',city:'Москва',date:'4 дня назад',badge:'',icon:'👟',plan:'free',status:'approved',attributes:{gender:'Мужское',size:'43',brand:'Nike',condition:'Б/у'},sellerPhone:'+7 (901) 999-99-99'},
+  {id:19,title:'Робот-пылесос Xiaomi S20+',price:21000,category:'Электроника',subcategory:'Умный дом',city:'Иркутск',date:'Сегодня',badge:'ТОРГ',icon:'🤖',plan:'standard',status:'approved',attributes:{brand:'Xiaomi',condition:'Новое'},sellerPhone:'+7 (902) 111-11-11'},
+  {id:20,title:'Услуги репетитора по математике',price:1200,category:'Услуги',subcategory:'Обучение',city:'Москва',date:'Вчера',badge:'',icon:'📚',plan:'free',status:'approved',attributes:{subject:'Математика',format:'Индивидуально',experience:8},sellerPhone:'+7 (902) 222-22-22'}
+];
+
+function lsGet(k,fb){try{const v=JSON.parse(localStorage.getItem(k));return v!==null&&v!==undefined?v:fb}catch{return fb}}
+function lsSet(k,v){try{localStorage.setItem(k,JSON.stringify(v));return true}catch(e){showToast('Ошибка: '+e.message,'error');return false}}
+function loadSettings(){return{...DEFAULT_SETTINGS,...(lsGet(SETTINGS_KEY,{})||{})}}
+function saveSettings(d){return lsSet(SETTINGS_KEY,d)}
+function loadPlans(){const p=lsGet(PLANS_KEY,null);if(Array.isArray(p)&&p.length)return p;const d=JSON.parse(JSON.stringify(DEFAULT_PLANS));lsSet(PLANS_KEY,d);return d}
+function loadBanners(){const b=lsGet(BANNERS_KEY,null);if(Array.isArray(b)&&b.length)return b;const d=JSON.parse(JSON.stringify(DEFAULT_BANNERS));lsSet(BANNERS_KEY,d);return d}
+function loadViewed(){return lsGet(VIEWED_KEY,[])||[]}
+function saveViewed(l){lsSet(VIEWED_KEY,l)}
+function loadSearchHistory(){return lsGet(SEARCH_HISTORY_KEY,[])||[]}
+function saveSearchHistory(l){lsSet(SEARCH_HISTORY_KEY,l.slice(0,10))}
+function loadSavedSearches(){return lsGet(SAVED_SEARCHES_KEY,[])||[]}
+function saveSavedSearches(l){lsSet(SAVED_SEARCHES_KEY,l)}
+function loadTheme(){return lsGet(THEME_KEY,'light')}
+function saveTheme(t){lsSet(THEME_KEY,t)}
+function loadCity(){return lsGet(CITY_KEY,'Все города')}
+function saveCity(c){lsSet(CITY_KEY,c)}
+function loadFavorites(){return lsGet(FAVORITES_KEY,[])||[]}
+function saveFavorites(l){lsSet(FAVORITES_KEY,l)}
+function loadChats(){return lsGet(CHATS_KEY,[])||[]}
+function saveChats(l){lsSet(CHATS_KEY,l)}
+function loadReviews(){return lsGet(REVIEWS_KEY,[])||[]}
+function saveReviews(l){lsSet(REVIEWS_KEY,l)}
+function loadReports(){return lsGet(REPORTS_KEY,[])||[]}
+function saveReports(l){lsSet(REPORTS_KEY,l)}
+function loadStats(){return lsGet(STATS_KEY,{})||{}}
+function saveStats(d){lsSet(STATS_KEY,d)}
+function loadPhotos(){return lsGet(PHOTOS_KEY,{})||{}}
+function savePhotos(d){lsSet(PHOTOS_KEY,d)}
+function loadSupportChats(){return lsGet(SUPPORT_KEY,[])||[]}
+function saveSupportChats(l){lsSet(SUPPORT_KEY,l)}
+function loadBaseListings(){const b=lsGet(BASE_LISTINGS_KEY,null);if(Array.isArray(b)&&b.length)return b;const seed=JSON.parse(JSON.stringify(BASE_LISTINGS));lsSet(BASE_LISTINGS_KEY,seed);return seed}
+function loadUserListings(){return lsGet(STORAGE_KEY,[])||[]}
+function saveUserListings(l){lsSet(STORAGE_KEY,l)}
+
+function getAllListings(){return[...loadUserListings().map(i=>({status:'approved',...i})),...loadBaseListings().map(i=>({status:'approved',...i}))]}
+function getListingById(id){return getAllListings().find(i=>String(i.id)===String(id))}
+function getVisibleListings(){return getAllListings().filter(i=>(i.status||'approved')==='approved')}
+function formatPrice(n){return Number(n||0).toLocaleString('ru-RU')+' ₽'}
+function escapeHtml(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function escapeStr(s){return String(s??'').replace(/'/g,"\\'").replace(/"/g,'&quot;')}
+function showToast(msg,type=''){const t=$('toast');t.textContent=msg;t.className='toast show '+type;clearTimeout(window._toastTimer);window._toastTimer=setTimeout(()=>t.classList.remove('show'),3000)}
+const $=id=>document.getElementById(id);
+function getSubcategories(cat){return cat&&CATEGORY_TREE[cat]?Object.keys(CATEGORY_TREE[cat].subcategories):[]}
+function getSubcategoryFields(cat,sub){if(!cat||!sub)return[];const c=CATEGORY_TREE[cat];if(!c||!c.subcategories[sub])return[];return c.subcategories[sub].fields||[]}
+function getCategoryIcon(cat){return CATEGORY_TREE[cat]?.icon||'📦'}
+
+let activeCategory='Все категории',activeCity=loadCity(),searchQuery='',sortBy='default',visibleCount=8;
+let nearMe=false,userCoords=null,advancedFilters={},showAdvanced=false;
+let authData=loadAuth(),pendingPhone=null,pendingCode=null,selectedPlanId='free',bannerClosedByUser=false;
+let postPhotos=[];
+let reportTarget=null;
+
+function loadAuth(){return lsGet(AUTH_KEY,null)}
+function saveAuth(d){lsSet(AUTH_KEY,d)}
+function clearAuth(){localStorage.removeItem(AUTH_KEY)}
+
+function applyTheme(){document.body.classList.toggle('dark',loadTheme()==='dark')}
+function toggleTheme(){const t=loadTheme()==='dark'?'light':'dark';saveTheme(t);applyTheme()}
+window.toggleTheme=toggleTheme;
+
+function applySettings(){
+  const s=loadSettings();
+  document.title=`${s.siteName} — ${s.slogan}`;
+  const logo=$('logoLink');const name=s.siteName||'Рядом';const mid=Math.ceil(name.length/2);
+  if(logo)logo.innerHTML=`${name.slice(0,mid)}<span>${name.slice(mid)}</span>`;
+  renderBanner(s);
+  const ms=$('mapSection');if(ms)ms.classList.toggle('hidden',!s.showMap);
+  const ps=$('planSection');if(ps)ps.classList.toggle('hidden',!s.showPlans);
+  $('footerPhone').textContent=s.phone||'';
+  $('footerEmail').textContent=s.email||'';
+  $('footerAddress').textContent=s.address||'';
+  $('footerCopy').textContent=`© ${new Date().getFullYear()} ${s.siteName}. Все права защищены.`;
+  $('postTitle').maxLength=s.maxTitle||100;
+  $('postPrice').max=s.maxPrice||100000000;
+  visibleCount=s.pageSize||8;
+}
+function renderBanner(s){
+  if(bannerClosedByUser||s.bannersEnabled===false){$('adBanner').classList.add('hidden');return}
+  const bs=loadBanners();const a=bs.find(b=>b.enabled);
+  if(!a){$('adBanner').classList.add('hidden');return}
+  $('adBanner').classList.remove('hidden');
+  $('adTitleEl').textContent=a.title||'Заголовок';
+  $('adTextEl').textContent=a.text||'';
+  $('adBtn').textContent=a.btnText||'Подробнее';
+  $('adTag').textContent=a.tag||'Реклама';
+  const el=$('adBanner');
+  if(a.bgType==='image'&&a.image){const op=(a.overlayOpacity??40)/100;el.style.background=`linear-gradient(rgba(0,0,0,${op}),rgba(0,0,0,${op})),url('${a.image}') center/cover no-repeat`}
+  else{el.style.background=`linear-gradient(120deg,${a.gradientFrom||'#7c3aed'} 0%,${a.gradientVia||'#9d6bf0'} 55%,${a.gradientTo||'#facc15'} 100%)`}
+  $('adBtn').style.background=a.btnColor||'#fff';
+  $('adBtn').style.color=a.btnTextColor||'#5b21b6';
+  window._activeBanner=a;
+}
+function renderQuickFilters(){
+  const chips=[
+    {id:'all',label:'Все',icon:'📋',fn:()=>{activeCategory='Все категории';searchQuery='';$('searchInput').value='';renderListings()}},
+    {id:'photo',label:'С фото',icon:'📷',fn:()=>{advancedFilters.hasPhoto=true;renderListings()}},
+    {id:'today',label:'Сегодня',icon:'🆕',fn:()=>{advancedFilters.today=true;renderListings()}},
+    {id:'cheap',label:'Дешевле 10 000 ₽',icon:'💰',fn:()=>{advancedFilters.priceMax=10000;renderListings()}},
+    {id:'popular',label:'Популярные',icon:'🔥',fn:()=>{sortBy='popular';$('sortSelect').value='popular';renderListings()}}
+  ];
+  $('quickFilters').innerHTML=chips.map(c=>`<button class="qf-chip" onclick="window._qf_${c.id}&&window._qf_${c.id}()">${c.icon} ${c.label}</button>`).join('');
+  chips.forEach(c=>window['_qf_'+c.id]=c.fn);
+}
+function fillCitySelects(){
+  const inListings=[...new Set(getAllListings().map(i=>i.city))];
+  let html='<option value="Все города">Все города</option>';
+  inListings.forEach(c=>html+=`<option value="${c}">${c}</option>`);
+  CITIES.filter(c=>!inListings.includes(c)).forEach(c=>html+=`<option value="${c}">${c}</option>`);
+  $('citySelect').innerHTML=html;
+  $('postCity').innerHTML=CITIES.map(c=>`<option value="${c}">${c}</option>`).join('');
+}
+function fillCategorySelect(){
+  const cats=Object.keys(CATEGORY_TREE);
+  $('postCategory').innerHTML=cats.map(c=>`<option value="${c}">${CATEGORY_TREE[c].icon} ${c}</option>`).join('');
+  fillSubcategorySelect();
+}
+function fillSubcategorySelect(){
+  const cat=$('postCategory').value;
+  const subs=getSubcategories(cat);
+  $('postSubcategory').innerHTML=subs.map(s=>`<option value="${s}">${s}</option>`).join('');
+}
+function renderCategories(){
+  const all=['Все категории',...Object.keys(CATEGORY_TREE)];
+  $('categories').innerHTML=all.map(cat=>{
+    const icon=cat==='Все категории'?'📋':getCategoryIcon(cat);
+    return `<div class="category-chip ${cat===activeCategory?'active':''}" data-cat="${cat}">${icon} ${cat}</div>`;
+  }).join('');
+  $('categories').querySelectorAll('.category-chip').forEach(c=>c.addEventListener('click',()=>{
+    activeCategory=c.dataset.cat;
+    visibleCount=loadSettings().pageSize||8;
+    renderCategories();renderAdvancedFilters();renderListings();
+  }));
+}
+function renderPlans(){
+  const plans=loadPlans();
+  if(!plans.find(p=>p.id===selectedPlanId))selectedPlanId=plans[0]?.id||'free';
+  $('planList').innerHTML=plans.map(p=>`<label class="plan-option ${p.id===selectedPlanId?'selected':''}"><input type="radio" name="plan" value="${p.id}" ${p.id===selectedPlanId?'checked':''}><div class="plan-info"><div class="plan-name">${p.name}</div><div class="plan-desc">${p.desc}</div></div><div class="plan-price ${p.price===0?'free':''}">${p.price===0?'Бесплатно':formatPrice(p.price)}</div></label>`).join('');
+  $('planList').querySelectorAll('input[name="plan"]').forEach(r=>r.addEventListener('change',()=>{selectedPlanId=r.value;renderPlans()}));
+}
+function renderAdvancedFilters(){
+  const cat=activeCategory;
+  const subs=getSubcategories(cat);
+  let html='';
+  if(subs.length){
+    html+=`<div class="filter-field"><label>Подкатегория</label><select id="afSubcategory" onchange="onFilterSubcategoryChange()"><option value="">Все подкатегории</option>${subs.map(s=>`<option value="${s}" ${advancedFilters.subcategory===s?'selected':''}>${s}</option>`).join('')}</select></div>`;
+  }
+  const fields=getSubcategoryFields(cat,advancedFilters.subcategory);
+  fields.forEach(f=>{
+    if(f.type==='select'){
+      html+=`<div class="filter-field"><label>${f.label}</label><select data-af="${f.id}"><option value="">Любое</option>${f.options.map(o=>`<option value="${o}" ${advancedFilters[f.id]===o?'selected':''}>${o}</option>`).join('')}</select></div>`;
+    }else{
+      html+=`<div class="filter-field"><label>${f.label}</label><input type="${f.type}" data-af="${f.id}" value="${advancedFilters[f.id]??''}"></div>`;
+    }
+  });
+  html+=`<div class="filter-field"><label>Цена, ₽</label><div class="range-row"><input type="number" id="afPriceMin" placeholder="от" value="${advancedFilters.priceMin??''}"><input type="number" id="afPriceMax" placeholder="до" value="${advancedFilters.priceMax??''}"></div></div>`;
+  html+=`<div class="filter-actions"><button class="btn btn-ghost" onclick="resetAdvancedFilters()">Сбросить</button><button class="btn" onclick="applyAdvancedFilters()">Применить</button></div>`;
+  $('advancedFilters').innerHTML=html;
+}
+function onFilterSubcategoryChange(){advancedFilters.subcategory=$('afSubcategory').value||undefined;renderAdvancedFilters()}
+window.onFilterSubcategoryChange=onFilterSubcategoryChange;
+function toggleAdvancedFilters(){showAdvanced=!showAdvanced;$('advancedFilters').classList.toggle('hidden',!showAdvanced);$('filterToggleBtn').classList.toggle('active',showAdvanced);if(showAdvanced)renderAdvancedFilters()}
+window.toggleAdvancedFilters=toggleAdvancedFilters;
+function applyAdvancedFilters(){
+  advancedFilters={};
+  const pm=$('afPriceMin')?.value,px=$('afPriceMax')?.value;
+  if(pm)advancedFilters.priceMin=Number(pm);
+  if(px)advancedFilters.priceMax=Number(px);
+  const sub=$('afSubcategory')?.value;if(sub)advancedFilters.subcategory=sub;
+  $('advancedFilters').querySelectorAll('[data-af]').forEach(el=>{const v=el.value;if(v&&!['Любой','Любое','Любая'].includes(v))advancedFilters[el.dataset.af]=v});
+  renderListings();showToast('Фильтры применены','success');
+}
+window.applyAdvancedFilters=applyAdvancedFilters;
+function resetAdvancedFilters(){advancedFilters={};renderAdvancedFilters();renderListings()}
+window.resetAdvancedFilters=resetAdvancedFilters;
+function toggleNearMe(){
+  nearMe=!nearMe;$('nearMeBtn').classList.toggle('active',nearMe);
+  if(nearMe){
+    if(!navigator.geolocation){showToast('Геолокация недоступна','error');nearMe=false;$('nearMeBtn').classList.remove('active');return}
+    navigator.geolocation.getCurrentPosition(
+      pos=>{userCoords={lat:pos.coords.latitude,lng:pos.coords.longitude};showToast('Показаны рядом','success');renderListings()},
+      err=>{showToast('Геолокация запрещена','error');nearMe=false;$('nearMeBtn').classList.remove('active')},
+      {enableHighAccuracy:true,timeout:10000}
+    );
+  }else{userCoords=null;renderListings()}
+}
+window.toggleNearMe=toggleNearMe;
+function getDistanceKm(lat1,lon1,lat2,lon2){
+  const R=6371;const dLat=(lat2-lat1)*Math.PI/180;const dLon=(lon2-lon1)*Math.PI/180;
+  const a=Math.sin(dLat/2)**2+Math.cos(lat1*Math.PI/180)*Math.cos(lat2*Math.PI/180)*Math.sin(dLon/2)**2;
+  return R*2*Math.atan2(Math.sqrt(a),Math.sqrt(1-a));
+}
+function getSynonyms(q){
+  const map={'ифон':['iphone'],'айфон':['iphone'],'макбук':['macbook'],'мак':['macbook'],'самсунг':['samsung'],'кв':['квартира'],'квартир':['квартира'],'машин':['авто','camry','rio'],'авто':['транспорт']};
+  const syn=[];Object.keys(map).forEach(k=>{if(q.includes(k))syn.push(...map[k])});return syn;
+}
+function getFiltered(){
+  let items=getVisibleListings();
+  if(activeCategory!=='Все категории')items=items.filter(i=>i.category===activeCategory);
+  if(activeCity!=='Все города')items=items.filter(i=>i.city===activeCity);
+  if(searchQuery.trim()){
+    const q=searchQuery.trim().toLowerCase();
+    const syn=getSynonyms(q);
+    items=items.filter(i=>{
+      const text=(i.title+' '+i.category+' '+i.city+' '+(i.description||'')).toLowerCase();
+      return text.includes(q)||syn.some(s=>text.includes(s));
+    });
+  }
+  if(advancedFilters.subcategory)items=items.filter(i=>i.subcategory===advancedFilters.subcategory);
+  const fields=getSubcategoryFields(activeCategory,advancedFilters.subcategory);
+  fields.forEach(f=>{
+    const v=advancedFilters[f.id];
+    if(v===undefined||v===''||['Любое','Любой','Любая'].includes(v))return;
+    if(f.type==='number'){
+      items=items.filter(i=>{const val=Number(i.attributes?.[f.id]||0);return['mileage'].includes(f.id)?val<=Number(v):val>=Number(v)});
+    }else{
+      items=items.filter(i=>i.attributes?.[f.id]===v);
+    }
+  });
+  if(advancedFilters.priceMin!==undefined)items=items.filter(i=>i.price>=advancedFilters.priceMin);
+  if(advancedFilters.priceMax!==undefined)items=items.filter(i=>i.price<=advancedFilters.priceMax);
+  if(advancedFilters.hasPhoto)items=items.filter(i=>(loadPhotos()[i.id]||[]).length>0);
+  if(advancedFilters.today)items=items.filter(i=>i.date==='Сегодня');
+  if(nearMe&&userCoords){
+    items=items.map(i=>{const cc=CITY_COORDS[i.city];if(!cc)return{...i,_distance:Infinity};return{...i,_distance:getDistanceKm(userCoords.lat,userCoords.lng,cc[1],cc[0])}}).filter(i=>i._distance<500);
+  }
+  const stats=loadStats();
+  const planOrder={premium:0,standard:1,free:2};
+  items.sort((a,b)=>{
+    const pa=planOrder[a.plan||'free']??2,pb=planOrder[b.plan||'free']??2;
+    if(pa!==pb)return pa-pb;
+    if(sortBy==='price-asc')return a.price-b.price;
+    if(sortBy==='price-desc')return b.price-a.price;
+    if(sortBy==='date-desc')return(a.date==='Сегодня'?-1:1);
+    if(sortBy==='distance-asc'&&nearMe)return(a._distance||Infinity)-(b._distance||Infinity);
+    if(sortBy==='popular')return((stats[b.id]?.views||0)-(stats[a.id]?.views||0));
+    return 0;
+  });
+  return items;
+}
+function renderCard(item){
+  const plans=loadPlans();
+  const plan=plans.find(p=>p.id===(item.plan||'free'))||{id:'free',promoted:false,name:'Бесплатное'};
+  const photos=loadPhotos()[item.id]||[];
+  const isFav=loadFavorites().includes(item.id);
+  const stats=loadStats();
+  const views=stats[item.id]?.views||0;
+  let distHtml='';
+  if(nearMe&&item._distance&&item._distance<500)distHtml=`<span class="distance-tag">${item._distance<1?(item._distance*1000).toFixed(0)+' м':item._distance.toFixed(1)+' км'}</span><span class="dot"></span>`;
+  const imgHtml=photos.length?`<img src="${photos[0]}" alt="">`:`<span>${item.icon||'📦'}</span>`;
+  return `<a class="card ${plan.promoted?'card-promoted':''}" href="#/item/${item.id}">
+    <div class="card-img">
+      ${item.badge?`<span class="card-badge">${item.badge}</span>`:''}
+      ${item.plan&&item.plan!=='free'?`<span class="card-plan-tag ${item.plan}">${plan.name}</span>`:''}
+      <button class="fav-btn ${isFav?'active':''}" onclick="event.preventDefault();event.stopPropagation();toggleFavorite(${item.id})">${isFav?'♥':'♡'}</button>
+      ${imgHtml}
+    </div>
+    <div class="card-body">
+      <div class="card-price">${formatPrice(item.price)}</div>
+      <div class="card-title">${escapeHtml(item.title)}</div>
+      <div class="card-meta">${distHtml}<span>${item.city}</span>${item.subcategory?`<span class="dot"></span><span>${escapeHtml(item.subcategory)}</span>`:''}<span class="dot"></span><span>${item.date}</span>${views?`<span class="dot"></span><span>👁 ${views}</span>`:''}</div>
+    </div>
+  </a>`;
+}
+function renderListings(){
+  const filtered=getFiltered(),visible=filtered.slice(0,visibleCount);
+  $('resultsCount').textContent=`Найдено: ${filtered.length}`;
+  if(!visible.length){$('listings').innerHTML='<p style="grid-column:1/-1;text-align:center;color:#9aa3af;padding:40px 0">Ничего не найдено. Попробуйте изменить фильтры.</p>'}
+  else{$('listings').innerHTML=visible.map(i=>renderCard(i)).join('')}
+  $('loadMoreBtn').style.display=visibleCount<filtered.length?'inline-block':'none';
+  updateMap();renderRecommended();
+}
+function updateMap(){
+  const s=loadSettings();if(!s.showMap)return;
+  let lon=37.6173,lat=55.7558,zoom=4,caption='Показаны объявления по всей России.';
+  if(activeCity!=='Все города'&&CITY_COORDS[activeCity]){[lon,lat]=CITY_COORDS[activeCity];zoom=11;caption=`Показаны объявления в городе: ${activeCity}.`}
+  else if(nearMe&&userCoords){lon=userCoords.lng;lat=userCoords.lat;zoom=12;caption=`Объявления рядом с вами`}
+  $('mapFrame').src=`https://www.openstreetmap.org/export/embed.html?bbox=${lon-zoom/2},${lat-zoom/2},${lon+zoom/2},${lat+zoom/2}&layer=mapnik&marker=${lat},${lon}`;
+  $('mapCaption').textContent=caption;
+}
+function renderRecommended(){
+  const viewed=loadViewed();if(!viewed.length){$('recommendedSection').classList.add('hidden');return}
+  const cats=new Set(viewed.map(id=>getListingById(id)?.category).filter(Boolean));
+  const recs=getVisibleListings().filter(i=>cats.has(i.category)&&!viewed.includes(i.id)).slice(0,4);
+  if(!recs.length){$('recommendedSection').classList.add('hidden');return}
+  $('recommendedSection').classList.remove('hidden');
+  $('recommendedListings').innerHTML=recs.map(i=>renderCard(i)).join('');
+}
+function toggleFavorite(id){
+  const f=loadFavorites();const idx=f.indexOf(id);
+  if(idx===-1){f.push(id);showToast('Добавлено в избранное','success')}
+  else{f.splice(idx,1);showToast('Удалено из избранного','')}
+  saveFavorites(f);updateFavBadge();
+  if(location.hash.startsWith('#/item/'))renderItem(id);else renderListings();
+  if(location.hash==='#/favorites')renderFavoritesPage();
+}
+window.toggleFavorite=toggleFavorite;
+function updateFavBadge(){const n=loadFavorites().length;const b=$('favCount');if(n>0){b.classList.remove('hidden');b.textContent=n}else b.classList.add('hidden')}
+function updateChatBadge(){
+  const c=loadChats();const me=authData?.phone||'';
+  const n=c.reduce((s,ch)=>s+ch.messages.filter(m=>m.to===me&&!m.read).length,0);
+  const b=$('chatUnread');if(n>0){b.classList.remove('hidden');b.textContent=n}else b.classList.add('hidden');
+}
+function openFavorites(){location.hash='#/favorites'}
+window.openFavorites=openFavorites;
+function openChats(){if(!authData){showAuth();return}location.hash='#/chats'}
+window.openChats=openChats;
+function renderFavoritesPage(){
+  const ids=loadFavorites();const items=ids.map(id=>getListingById(id)).filter(Boolean);
+  $('favoritesListings').innerHTML=items.length?items.map(i=>renderCard(i)).join(''):'<p style="grid-column:1/-1;text-align:center;color:#9aa3af;padding:40px 0">В избранном пока пусто</p>';
+}
+function renderItem(id){
+  const item=getListingById(id),plans=loadPlans(),s=loadSettings();
+  if(!item||(item.status||'approved')!=='approved'){
+    $('itemView').innerHTML=`<div style="text-align:center;padding:60px 0"><h2>Объявление не найдено</h2><p style="color:#6b7280;margin:10px 0 20px">Возможно, снято с публикации</p><a href="#/" class="btn-call" style="text-decoration:none">На главную</a></div>`;
+    return;
+  }
+  const viewed=loadViewed();if(!viewed.includes(item.id)){viewed.unshift(item.id);saveViewed(viewed.slice(0,20))}
+  const stats=loadStats();stats[item.id]=stats[item.id]||{views:0,favorites:0,chats:0};stats[item.id].views++;saveStats(stats);
+  const plan=plans.find(p=>p.id===(item.plan||'free'))||{name:'Бесплатное',id:'free'};
+  const photos=loadPhotos()[item.id]||[];
+  const isFav=loadFavorites().includes(item.id);
+  const seller=getSeller(item.sellerPhone);
+  const attrsHtml=item.attributes?Object.entries(item.attributes).filter(([k,v])=>v&&v!=='').map(([k,v])=>{
+    const field=getSubcategoryFields(item.category,item.subcategory).find(f=>f.id===k);
+    return `<span>🔹 ${escapeHtml(field?field.label:k)}: ${escapeHtml(v)}</span>`;
+  }).join(''):'';
+  $('itemView').innerHTML=`
+    <div class="item-view">
+      <div class="gallery">
+        <div class="gallery-main" id="galleryMain">
+          ${item.badge?`<span class="card-badge">${item.badge}</span>`:''}
+          ${item.plan&&item.plan!=='free'?`<span class="card-plan-tag ${item.plan}">${plan.name}</span>`:''}
+          ${photos.length?`<img id="galleryImg" src="${photos[0]}">`:`<span>${item.icon||'📦'}</span>`}
+          ${photos.length>1?`<button class="gallery-nav prev" onclick="event.stopPropagation();galleryNav(-1)">‹</button><button class="gallery-nav next" onclick="event.stopPropagation();galleryNav(1)">›</button>`:''}
+        </div>
+        ${photos.length>1?`<div class="gallery-thumbs">${photos.map((p,i)=>`<img src="${p}" class="gallery-thumb ${i===0?'active':''}" onclick="galleryGo(${i})">`).join('')}</div>`:''}
+      </div>
+      <div class="item-info">
+        <h1>${escapeHtml(item.title)}</h1>
+        <div class="item-price">${formatPrice(item.price)}</div>
+        <div class="item-meta">
+          <span>📍 ${item.city}</span>
+          <span>🕒 ${item.date}</span>
+          <span>🏷 ${item.category}${item.subcategory?' → '+item.subcategory:''}</span>
+          <span>💎 Тариф: ${plan.name}</span>
+          ${attrsHtml}
+        </div>
+        <div class="item-actions">
+          <button class="btn-msg" onclick="openChatFor(${item.id})">💬 Написать</button>
+          <button class="btn-call" onclick="showPhone('${escapeStr(item.sellerPhone||s.sellerPhone)}')">📞 Показать телефон</button>
+          <button class="btn-call" style="flex:0;background:${isFav?'var(--red)':'var(--purple-light)'};color:${isFav?'#fff':'var(--purple-dark)'};padding:12px 16px" onclick="toggleFavorite(${item.id});renderItem(${item.id})">${isFav?'♥':'♡'}</button>
+        </div>
+        <div class="views-tag">👁 Просмотров: ${stats[item.id].views} · В избранном у ${stats[item.id].favorites||0}</div>
+        ${item.description?`<p style="margin-top:14px;color:var(--gray);font-size:14px;line-height:1.5">${escapeHtml(item.description)}</p>`:''}
+        <div class="item-seller">
+          <div class="item-seller-row" onclick="location.hash='#/seller/${escapeStr(item.sellerPhone||s.sellerPhone)}'">
+            <div class="item-seller-avatar">${(seller?.name||'П')[0].toUpperCase()}</div>
+            <div class="item-seller-info">
+              <div class="item-seller-name">${escapeHtml(seller?.name||'Частное лицо')} ${seller?.verified?'<span class="verified-badge">✓ Проверен</span>':''}</div>
+              <div class="item-seller-rating"><span class="stars">${renderStars(seller?.rating||0)}</span> <span>${(seller?.rating||0).toFixed(1)} (${seller?.reviewsCount||0} отзывов)</span></div>
+              <div class="item-seller-meta">На Рядом с ${seller?.registeredAt?new Date(seller.registeredAt).getFullYear():'2024'} · ${seller?.listingsCount||0} объявлений</div>
+            </div>
+          </div>
+          <button class="btn-secondary" style="margin-top:8px" onclick="openReport(${item.id})">⚠️ Пожаловаться</button>
+        </div>
+      </div>
+    </div>`;
+  window._galleryPhotos=photos;window._galleryIdx=0;
+  renderSimilar(item);
+}
+function renderStars(n){
+  const full=Math.floor(n),half=n-full>=0.5,empty=5-full-(half?1:0);
+  return '★'.repeat(full)+(half?'☆':'')+'<span class="stars-empty">'+'★'.repeat(empty)+'</span>';
+}
+function galleryNav(dir){const p=window._galleryPhotos||[];if(!p.length)return;window._galleryIdx=(window._galleryIdx+dir+p.length)%p.length;galleryGo(window._galleryIdx)}
+function galleryGo(i){window._galleryIdx=i;$('galleryImg').src=window._galleryPhotos[i];document.querySelectorAll('.gallery-thumb').forEach((t,j)=>t.classList.toggle('active',j===i))}
+window.galleryNav=galleryNav;window.galleryGo=galleryGo;
+function renderSimilar(item){
+  const similar=getVisibleListings().filter(i=>i.id!==item.id&&i.category===item.category&&Math.abs(i.price-item.price)<item.price*0.5).slice(0,4);
+  if(!similar.length){$('similarSection').classList.add('hidden');return}
+  $('similarSection').classList.remove('hidden');
+  $('similarListings').innerHTML=similar.map(i=>renderCard(i)).join('');
+}
+function showPhone(phone){alert('Телефон: '+phone)}
+window.showPhone=showPhone;
+function getSeller(phone){
+  if(!phone)return null;
+  const users=loadUsers();let u=users.find(x=>x.phone===phone);
+  if(!u){u={phone,name:'Частное лицо',registeredAt:'2024-01-01T00:00:00Z',rating:4.5,reviewsCount:0,verified:true};saveUsers([...users,u])}
+  const listings=getVisibleListings().filter(i=>i.sellerPhone===phone);
+  return{...u,listingsCount:listings.length};
+}
+function loadUsers(){return lsGet(USERS_KEY,[])||[]}
+function saveUsers(l){lsSet(USERS_KEY,l)}
+function renderSellerPage(phone){
+  const seller=getSeller(phone);
+  if(!seller){$('sellerView').innerHTML='<p style="text-align:center;padding:40px">Продавец не найден</p>';return}
+  const listings=getVisibleListings().filter(i=>i.sellerPhone===phone);
+  const reviews=loadReviews().filter(r=>r.sellerPhone===phone);
+  const myPhone=authData?.phone;
+  const canReview=myPhone&&myPhone!==phone;
+  $('sellerView').innerHTML=`
+    <div class="seller-profile">
+      <div class="seller-header">
+        <div class="seller-avatar">${(seller.name||'П')[0].toUpperCase()}</div>
+        <div class="seller-info" style="flex:1">
+          <h1>${escapeHtml(seller.name||'Частное лицо')} ${seller.verified?'<span class="verified-badge">✓ Проверен</span>':''}</h1>
+          <div class="seller-stats">
+            <span class="stars">${renderStars(seller.rating||0)}</span>
+            <span>${(seller.rating||0).toFixed(1)} ★ (${reviews.length} отзывов)</span>
+            <span>📦 ${listings.length} объявлений</span>
+            <span>🕒 На Рядом с ${new Date(seller.registeredAt||'2024-01-01').getFullYear()}</span>
+          </div>
+        </div>
+      </div>
+      ${reviews.length?`<h3 style="font-size:14px;margin-bottom:8px;color:var(--purple-dark)">Отзывы</h3><div class="reviews-list">${reviews.map(r=>`<div class="review-item"><div class="review-header"><b>${escapeHtml(r.authorName||'Покупатель')}</b><span class="stars">${renderStars(r.rating)}</span></div><div class="review-text">${escapeHtml(r.text)}</div><div class="review-text" style="margin-top:4px;font-size:11px">${new Date(r.createdAt).toLocaleDateString('ru-RU')}</div></div>`).join('')}</div>`:''}
+      ${canReview?`<div class="review-form" style="margin-top:16px"><h3 style="font-size:14px;margin-bottom:8px;color:var(--purple-dark)">Оставить отзыв</h3><div class="star-picker" id="starPicker">${[1,2,3,4,5].map(i=>`<span onclick="setReviewStar(${i})" data-star="${i}">★</span>`).join('')}</div><textarea id="reviewText" placeholder="Ваш отзыв..." style="width:100%;padding:8px;border-radius:8px;border:1px solid #e0d9f7;min-height:60px"></textarea><button class="btn" style="margin-top:8px" onclick="submitReview('${escapeStr(phone)}')">Отправить</button></div>`:''}
+    </div>`;
+  $('sellerListings').innerHTML=listings.length?listings.map(i=>renderCard(i)).join(''):'<p style="grid-column:1/-1;text-align:center;color:#9aa3af;padding:20px 0">Объявлений нет</p>';
+  window._reviewStar=0;
+}
+window.setReviewStar=function(n){window._reviewStar=n;document.querySelectorAll('#starPicker span').forEach(s=>s.classList.toggle('active',Number(s.dataset.star)<=n))};
+window.submitReview=function(phone){
+  if(!window._reviewStar){showToast('Поставьте оценку','error');return}
+  const text=$('reviewText').value.trim();
+  if(!text){showToast('Введите текст','error');return}
+  const r=loadReviews();
+  r.unshift({id:Date.now(),sellerPhone:phone,authorPhone:authData.phone,authorName:authData.phone,rating:window._reviewStar,text,createdAt:Date.now()});
+  saveReviews(r);
+  const u=loadUsers();const idx=u.findIndex(x=>x.phone===phone);
+  if(idx!==-1){const all=r.filter(x=>x.sellerPhone===phone);u[idx].rating=all.reduce((s,x)=>s+x.rating,0)/all.length;u[idx].reviewsCount=all.length;saveUsers(u)}
+  showToast('Спасибо за отзыв!','success');renderSellerPage(phone);
+};
+
+function openChatFor(listingId){
+  if(!authData){showAuth();return}
+  const item=getListingById(listingId);
+  if(!item){showToast('Объявление не найдено','error');return}
+  const seller=item.sellerPhone;
+  if(seller===authData.phone){showToast('Это ваше объявление','error');return}
+  const chats=loadChats();
+  let chat=chats.find(c=>c.listingId===listingId&&c.buyerPhone===authData.phone);
+  if(!chat){chat={id:'chat-'+Date.now(),listingId,buyerPhone:authData.phone,sellerPhone:seller,messages:[],createdAt:Date.now()};chats.unshift(chat);saveChats(chats)}
+  location.hash='#/chats/'+chat.id;
+}
+window.openChatFor=openChatFor;
+function renderChatsPage(){
+  if(!authData){$('chatsPanel').innerHTML='<p style="padding:20px;text-align:center;color:var(--gray)">Войдите, чтобы увидеть чаты</p>';return}
+  const me=authData.phone;
+  const all=loadChats().filter(c=>c.buyerPhone===me||c.sellerPhone===me);
+  $('chatsPanel').innerHTML=`<div class="chat-tabs"><div class="chat-tab active">Чаты (${all.length})</div></div><div class="chat-list" id="chatListBody"></div>`;
+  if(!all.length){$('chatListBody').innerHTML='<p style="text-align:center;padding:30px;color:var(--gray)">Чатов пока нет</p>';return}
+  $('chatListBody').innerHTML=all.map(c=>{
+    const other=c.buyerPhone===me?c.sellerPhone:c.buyerPhone;
+    const item=getListingById(c.listingId);
+    const last=c.messages[c.messages.length-1];
+    const unread=c.messages.filter(m=>m.to===me&&!m.read).length;
+    return `<div class="chat-item ${unread?'unread':''}" onclick="openChat('${c.id}')"><div class="chat-avatar">${(other||'П')[1]||'П'}</div><div class="chat-info"><div class="chat-name"><span>${escapeHtml(other)}</span><span class="chat-time">${last?new Date(last.ts).toLocaleTimeString('ru-RU',{hour:'2-digit',minute:'2-digit'}):''}</span></div><div class="chat-preview">${item?escapeHtml(item.title)+' — ':''}${last?escapeHtml(last.text):'Нет сообщений'}</div></div>${unread?`<span class="chat-unread">${unread}</span>`:''}</div>`;
+  }).join('');
+}
+function openChat(chatId){
+  const chats=loadChats();const c=chats.find(x=>x.id===chatId);if(!c)return;
+  const me=authData.phone;
+  const other=c.buyerPhone===me?c.sellerPhone:c.buyerPhone;
+  const item=getListingById(c.listingId);
+  c.messages.forEach(m=>{if(m.to===me)m.read=true});
+  saveChats(chats);
+  $('chatsPanel').innerHTML=`
+    <div class="chat-tabs"><div class="chat-tab active" onclick="location.hash='#/chats'">← К чатам</div><div class="chat-tab">${escapeHtml(other)}</div></div>
+    ${item?`<div class="chat-listing-ref" onclick="location.hash='#/item/${item.id}'"><b>${escapeHtml(item.title)}</b> · ${formatPrice(item.price)}</div>`:''}
+    <div class="chat-messages" id="chatMessages">${c.messages.map(m=>`<div class="chat-msg ${m.from===me?'me':'other'}"><div class="chat-bubble">${escapeHtml(m.text)}<span class="chat-bubble-time">${new Date(m.ts).toLocaleTimeString('ru-RU',{hour:'2-digit',minute:'2-digit'})}</span></div></div>`).join('')}${c.messages.length===0?'<p style="text-align:center;color:var(--gray);padding:20px">Начните диалог</p>':''}</div>
+    <div class="chat-input-row"><input type="text" id="chatInput" placeholder="Сообщение..." onkeydown="if(event.key==='Enter')sendChatMessage('${c.id}')"><button onclick="sendChatMessage('${c.id}')">Отправить</button></div>`;
+  const msgs=$('chatMessages');if(msgs)msgs.scrollTop=msgs.scrollHeight;
+}
+window.openChat=openChat;
+function sendChatMessage(chatId){
+  const inp=$('chatInput');const text=inp.value.trim();if(!text)return;
+  const chats=loadChats();const c=chats.find(x=>x.id===chatId);if(!c)return;
+  const me=authData.phone;const to=c.buyerPhone===me?c.sellerPhone:c.buyerPhone;
+  c.messages.push({id:Date.now(),from:me,to,text,ts:Date.now(),read:false});
+  saveChats(chats);inp.value='';openChat(chatId);updateChatBadge();
+}
+window.sendChatMessage=sendChatMessage;
+
+function openReport(listingId){
+  reportTarget=listingId;
+  $('reportTarget').textContent=`Объявление: «${getListingById(listingId)?.title||''}»`;
+  $('reportReasons').innerHTML=REPORT_REASONS.map((r,i)=>`<label class="report-reason"><input type="radio" name="reportReason" value="${r}" ${i===0?'checked':''}><span>${r}</span></label>`).join('');
+  $('reportComment').value='';
+  $('reportModal').classList.add('open');
+}
+window.openReport=openReport;
+function submitReport(){
+  if(!reportTarget)return;
+  const reason=document.querySelector('input[name="reportReason"]:checked')?.value||'Другое';
+  const comment=$('reportComment').value.trim();
+  const reports=loadReports();
+  reports.unshift({id:Date.now(),listingId:reportTarget,reason,comment,authorPhone:authData?.phone||'гость',createdAt:Date.now(),status:'pending'});
+  saveReports(reports);
+  $('reportModal').classList.remove('open');
+  showToast('Жалоба отправлена','success');
+  reportTarget=null;
+}
+window.submitReport=submitReport;
+
+function openCityModal(){$('citySearch').value='';renderCityModalList();$('cityModal').classList.add('open')}
+window.openCityModal=openCityModal;
+function renderCityModalList(){
+  const q=$('citySearch').value.trim().toLowerCase();
+  const cities=['Все города',...CITIES];
+  const filtered=q?cities.filter(c=>c.toLowerCase().includes(q)):cities;
+  $('cityModalList').innerHTML=filtered.map(c=>`<div class="chat-item" onclick="selectCity('${escapeStr(c)}')" style="${c===activeCity?'background:var(--purple-light)':''}"><div class="chat-info"><div class="chat-name">${c}${c===activeCity?' ✓':''}</div></div></div>`).join('');
+}
+window.renderCityModalList=renderCityModalList;
+function selectCity(c){activeCity=c;saveCity(c);$('citySelect').value=c;$('cityModal').classList.remove('open');renderListings()}
+window.selectCity=selectCity;
+
+function showSearchSuggestions(q){
+  const box=$('searchSuggestions');
+  if(!q.trim()){box.classList.add('hidden');return}
+  const ql=q.toLowerCase();
+  const titles=[...new Set([...getAllListings().map(i=>i.title),...CITIES])];
+  const matches=titles.filter(t=>t.toLowerCase().includes(ql)).slice(0,5);
+  const history=loadSearchHistory().filter(h=>h.toLowerCase().includes(ql)).slice(0,3);
+  let html='';
+  if(history.length){html+='<div style="padding:6px 14px;font-size:11px;color:var(--gray);font-weight:600">ИСТОРИЯ</div>';history.forEach(h=>html+=`<div class="suggestion" onclick="pickSuggestion('${escapeStr(h)}')">🕒 ${escapeHtml(h)}<span class="hint">история</span></div>`)}
+  if(matches.length){html+='<div style="padding:6px 14px;font-size:11px;color:var(--gray);font-weight:600">ПОДСКАЗКИ</div>';matches.forEach(m=>html+=`<div class="suggestion" onclick="pickSuggestion('${escapeStr(m)}')">🔍 ${escapeHtml(m)}</div>`)}
+  if(!html)html='<div class="suggestion" style="color:var(--gray)">Ничего не найдено</div>';
+  box.innerHTML=html;box.classList.remove('hidden');
+}
+function pickSuggestion(v){$('searchInput').value=v;$('searchSuggestions').classList.add('hidden');$('searchBtn').click()}
+window.pickSuggestion=pickSuggestion;
+function saveSearchToHistory(q){if(!q.trim())return;const h=loadSearchHistory().filter(x=>x!==q.trim());h.unshift(q.trim());saveSearchHistory(h)}
+function saveCurrentSearch(){const s={id:Date.now(),query:searchQuery,category:activeCategory,city:activeCity,createdAt:Date.now()};const list=loadSavedSearches();list.unshift(s);saveSavedSearches(list.slice(0,10));showToast('Поиск сохранён','success');renderSavedSearches()}
+window.saveCurrentSearch=saveCurrentSearch;
+function renderSavedSearches(){
+  const list=loadSavedSearches();if(!list.length){$('savedSearches').innerHTML='';return}
+  $('savedSearches').innerHTML=list.slice(0,5).map(s=>`<div class="chip" onclick="applySavedSearch(${s.id})">🔖 ${escapeHtml(s.query||s.category||'Поиск')} <span style="color:var(--gray);cursor:pointer;margin-left:4px" onclick="event.stopPropagation();deleteSavedSearch(${s.id})">×</span></div>`).join('');
+}
+function applySavedSearch(id){
+  const s=loadSavedSearches().find(x=>x.id===id);if(!s)return;
+  searchQuery=s.query||'';$('searchInput').value=searchQuery;
+  activeCategory=s.category||'Все категории';
+  activeCity=s.city||'Все города';$('citySelect').value=activeCity;
+  renderCategories();renderListings();
+}
+window.applySavedSearch=applySavedSearch;
+function deleteSavedSearch(id){saveSavedSearches(loadSavedSearches().filter(s=>s.id!==id));renderSavedSearches()}
+window.deleteSavedSearch=deleteSavedSearch;
+
+function maskPhone(v){const d=v.replace(/\D/g,'').slice(0,11);let r='';if(!d.length)return '';if(d[0]==='7'||d[0]==='8'){r='+7';if(d.length>1){r+=' ('+d.slice(1,4);if(d.length>4){r+=') '+d.slice(4,7);if(d.length>7){r+='-'+d.slice(7,9);if(d.length>9)r+='-'+d.slice(9,11)}}}}else{r='+7 ('+d.slice(0,3);if(d.length>3){r+=') '+d.slice(3,6);if(d.length>6){r+='-'+d.slice(6,8);if(d.length>8){r+='-'+d.slice(8,10)}}}}return r}
+function showAuth(){$('authOverlay').classList.add('open');$('authStep1').classList.remove('hidden');$('authStep2').classList.add('hidden');$('authPhone').value='';$('authCode').value=''}
+function hideAuth(){$('authOverlay').classList.remove('open')}
+function updateAuthUI(){
+  if(authData&&authData.phone){$('loginLink').classList.add('hidden');$('userMenu').classList.remove('hidden');$('userPhone').textContent=authData.phone;$('userAvatar').textContent=authData.phone.slice(-2)}
+  else{$('loginLink').classList.remove('hidden');$('userMenu').classList.add('hidden')}
+  updateSupportBadge();
+}
+function authSendCode(){
+  const p=$('authPhone').value.replace(/\D/g,'');if(p.length!==11){alert('Введите номер полностью');$('authPhone').focus();return}
+  pendingPhone=$('authPhone').value;pendingCode=String(Math.floor(1000+Math.random()*9000));
+  $('authPhonePreview').textContent=pendingPhone;$('authCodeDemo').textContent=pendingCode;
+  $('authStep1').classList.add('hidden');$('authStep2').classList.remove('hidden');$('authCode').value='';$('authCode').focus();
+}
+window.authSendCode=authSendCode;
+function authConfirm(){
+  if($('authCode').value.trim()!==pendingCode){alert('Неверный код');return}
+  authData={phone:pendingPhone,loginAt:new Date().toISOString()};saveAuth(authData);
+  const users=loadUsers();
+  if(!users.find(u=>u.phone===pendingPhone)){users.unshift({phone:pendingPhone,name:'Пользователь '+pendingPhone.slice(-4),registeredAt:new Date().toISOString(),rating:0,reviewsCount:0,verified:true,blocked:false});saveUsers(users)}
+  updateAuthUI();hideAuth();showToast('Добро пожаловать!','success');updateChatBadge();
+}
+window.authConfirm=authConfirm;
+function authBack(){$('authStep2').classList.add('hidden');$('authStep1').classList.remove('hidden')}
+window.authBack=authBack;
+
+function openPostModal(){
+  if(!authData&&loadSettings().requireAuth){showAuth();return}
+  postPhotos=[];selectedPlanId='free';
+  renderPlans();renderPhotoGrid();fillCategorySelect();fillCitySelects();
+  $('postForm').reset();fillCategorySelect();renderPostAttributes();
+  $('postModal').classList.add('open');
+}
+window.openPostModal=openPostModal;
+function renderPhotoGrid(){
+  const g=$('photoGrid');let html='';
+  for(let i=0;i<6;i++){
+    const p=postPhotos[i];
+    html+=`<div class="photo-slot ${p?'filled':''}" onclick="document.getElementById('photoInput_${i}').click()"><input type="file" id="photoInput_${i}" accept="image/*" onchange="handlePhotoUpload(${i},this.files[0])">${p?`<img src="${p}"><button class="remove" onclick="event.stopPropagation();removePhoto(${i})">×</button>`:`<span class="plus">+</span>`}</div>`;
+  }
+  g.innerHTML=html;
+}
+function handlePhotoUpload(i,file){
+  if(!file)return;
+  const reader=new FileReader();
+  reader.onload=e=>{
+    const img=new Image();
+    img.onload=()=>{
+      const c=document.createElement('canvas');
+      let w=img.width,h=img.height;const max=800;
+      if(w>h&&w>max){h=Math.round(h*max/w);w=max}else if(h>max){w=Math.round(w*max/h);h=max}
+      c.width=w;c.height=h;c.getContext('2d').drawImage(img,0,0,w,h);
+      postPhotos[i]=c.toDataURL('image/jpeg',0.75);renderPhotoGrid();
+    };
+    img.src=e.target.result;
+  };
+  reader.readAsDataURL(file);
+}
+window.handlePhotoUpload=handlePhotoUpload;
+function removePhoto(i){postPhotos[i]=null;renderPhotoGrid()}
+window.removePhoto=removePhoto;
+function renderPostAttributes(){
+  const cat=$('postCategory').value;const sub=$('postSubcategory')?.value;
+  const fields=getSubcategoryFields(cat,sub);
+  if(!fields.length){$('postAttributes').innerHTML='';return}
+  $('postAttributes').innerHTML='<label>Характеристики</label>'+fields.map(f=>{
+    if(f.type==='select')return `<div style="margin-bottom:6px"><label style="font-size:11px">${f.label}</label><select data-post-af="${f.id}"><option value="">Не указано</option>${f.options.map(o=>`<option value="${o}">${o}</option>`).join('')}</select></div>`;
+    return `<div style="margin-bottom:6px"><label style="font-size:11px">${f.label}</label><input type="${f.type}" data-post-af="${f.id}"></div>`;
+  }).join('');
+}
+$('postCategory').addEventListener('change',()=>{fillSubcategorySelect();renderPostAttributes()});
+$('postSubcategory').addEventListener('change',renderPostAttributes);
+
+function route(){
+  applySettings();updateFavBadge();updateChatBadge();
+  const h=location.hash||'#/';
+  ['homePage','itemPage','sellerPage','favoritesPage','chatsPage','historyPage','draftsPage'].forEach(p=>$(p).classList.add('hidden'));
+  let m;
+  if((m=h.match(/^#\/item\/(\d+)$/))){$('itemPage').classList.remove('hidden');renderItem(m[1]);window.scrollTo(0,0)}
+  else if((m=h.match(/^#\/seller\/(.+)$/))){$('sellerPage').classList.remove('hidden');renderSellerPage(decodeURIComponent(m[1]));window.scrollTo(0,0)}
+  else if(h==='#/favorites'){$('favoritesPage').classList.remove('hidden');renderFavoritesPage()}
+  else if(h==='#/chats'){$('chatsPage').classList.remove('hidden');renderChatsPage()}
+  else if((m=h.match(/^#\/chats\/(.+)$/))){$('chatsPage').classList.remove('hidden');openChat(m[1])}
+  else if(h==='#/history'){$('historyPage').classList.remove('hidden');renderHistoryPage()}
+  else if(h==='#/drafts'){$('draftsPage').classList.remove('hidden');renderMyDrafts()}
+  else{$('homePage').classList.remove('hidden');renderListings()}
+}
+window.addEventListener('hashchange',route);
+function renderHistoryPage(){
+  const viewed=loadViewed();const items=viewed.map(id=>getListingById(id)).filter(Boolean);
+  $('historyListings').innerHTML=items.length?items.map(i=>renderCard(i)).join(''):'<p style="grid-column:1/-1;text-align:center;color:#9aa3af;padding:40px 0">История пуста</p>';
+}
+function renderMyDrafts(){
+  if(!authData){$('myDraftsListings').innerHTML='<p style="grid-column:1/-1;text-align:center;color:#9aa3af;padding:40px 0">Войдите</p>';return}
+  const drafts=loadUserListings().filter(i=>i.status==='draft'&&i.userPhone===authData.phone);
+  $('myDraftsListings').innerHTML=drafts.length?drafts.map(i=>renderCard(i)).join(''):'<p style="grid-column:1/-1;text-align:center;color:#9aa3af;padding:40px 0">Черновиков нет</p>';
+}
+
+$('searchBtn').addEventListener('click',()=>{searchQuery=$('searchInput').value;visibleCount=loadSettings().pageSize||8;saveSearchToHistory(searchQuery);if(location.hash&&location.hash!=='#/')location.hash='#/';renderListings()});
+$('searchInput').addEventListener('input',e=>showSearchSuggestions(e.target.value));
+$('searchInput').addEventListener('keydown',e=>{if(e.key==='Enter')$('searchBtn').click()});
+$('searchInput').addEventListener('blur',()=>setTimeout(()=>$('searchSuggestions').classList.add('hidden'),200));
+$('sortSelect').addEventListener('change',()=>{sortBy=$('sortSelect').value;visibleCount=loadSettings().pageSize||8;renderListings()});
+$('citySelect').addEventListener('change',()=>{activeCity=$('citySelect').value;saveCity(activeCity);renderListings()});
+$('loadMoreBtn').addEventListener('click',()=>{visibleCount+=(loadSettings().pageSize||8);renderListings()});
+$('logoLink').addEventListener('click',()=>location.hash='#/');
+$('backLink').addEventListener('click',()=>location.hash='#/');
+$('adClose').addEventListener('click',()=>{bannerClosedByUser=true;$('adBanner').classList.add('hidden')});
+$('adBtn').addEventListener('click',()=>{
+  const b=window._activeBanner,a=b?.btnAction||'openPostModal';
+  if(a==='link'&&b?.btnLink&&b.btnLink!=='#'){window.open(b.btnLink,'_blank');return}
+  if(a==='openAuth'){if(!authData)showAuth();return}
+  if(!authData&&loadSettings().requireAuth)showAuth();else openPostModal();
+});
+$('openModalBtn').addEventListener('click',e=>{e.preventDefault();openPostModal()});
+$('loginLink').addEventListener('click',showAuth);
+$('userMenu').addEventListener('click',()=>{if(confirm('Выйти?')){clearAuth();authData=null;updateAuthUI();updateChatBadge()}});
+$('authPhone').addEventListener('input',e=>{const p=e.target.selectionStart,o=e.target.value.length;e.target.value=maskPhone(e.target.value);const n=e.target.value.length;if(n>o)e.target.selectionStart=e.target.selectionEnd=n;else e.target.selectionStart=e.target.selectionEnd=p});
+$('authCode').addEventListener('keydown',e=>{if(e.key==='Enter')authConfirm()});
+$('authPhone').addEventListener('keydown',e=>{if(e.key==='Enter')authSendCode()});
+
+$('postForm').addEventListener('submit',e=>{
+  e.preventDefault();const s=loadSettings();
+  if(!authData&&s.requireAuth){closeModal('postModal');showAuth();return}
+  const ul=loadUserListings().filter(i=>i.userPhone===(authData?.phone||''));
+  if(ul.length>=s.maxListings){alert(`Лимит: не более ${s.maxListings} объявлений`);return}
+  const title=$('postTitle').value.trim(),price=Number($('postPrice').value);
+  if(title.length>s.maxTitle){alert(`Название длиннее ${s.maxTitle}`);return}
+  if(price>s.maxPrice){alert(`Цена больше ${formatPrice(s.maxPrice)}`);return}
+  const plan=loadPlans().find(p=>p.id===selectedPlanId)||{id:'free',badge:'',promoted:false};
+  const status=s.moderation?'pending':'approved';
+  const attrs={};document.querySelectorAll('[data-post-af]').forEach(el=>{if(el.value)attrs[el.dataset.postAf]=el.value});
+  const cc=CITY_COORDS[$('postCity').value];
+  const newItem={id:Date.now(),title,price,category:$('postCategory').value,subcategory:$('postSubcategory').value,city:$('postCity').value,date:'Сегодня',badge:plan.badge||'НОВОЕ',icon:'📦',plan:plan.id,status,userPhone:authData?.phone||'',sellerPhone:authData?.phone||s.sellerPhone,description:$('postDesc').value.trim(),attributes:attrs,lat:cc?cc[1]:null,lng:cc?cc[0]:null};
+  const photos=loadPhotos();const cleanPhotos=postPhotos.filter(Boolean);if(cleanPhotos.length)photos[newItem.id]=cleanPhotos;savePhotos(photos);
+  const list=loadUserListings();list.unshift(newItem);saveUserListings(list);
+  closeModal('postModal');
+  activeCategory='Все категории';activeCity='Все города';$('citySelect').value='Все города';searchQuery='';$('searchInput').value='';visibleCount=s.pageSize||8;
+  location.hash='#/';fillCitySelects();renderCategories();renderListings();
+  if(s.moderation)showToast('Отправлено на модерацию','success');else showToast('Опубликовано','success');
+});
+
+function saveAsDraft(){
+  if(!authData){showAuth();return}
+  const title=$('postTitle').value.trim();const price=Number($('postPrice').value)||0;
+  if(!title){showToast('Введите название','error');return}
+  const attrs={};document.querySelectorAll('[data-post-af]').forEach(el=>{if(el.value)attrs[el.dataset.postAf]=el.value});
+  const cc=CITY_COORDS[$('postCity').value];
+  const newItem={id:Date.now(),title,price,category:$('postCategory').value,subcategory:$('postSubcategory').value,city:$('postCity').value,date:'Сегодня',badge:'',icon:'📦',plan:'free',status:'draft',userPhone:authData.phone,sellerPhone:authData.phone,description:$('postDesc').value.trim(),attributes:attrs,lat:cc?cc[1]:null,lng:cc?cc[0]:null};
+  const photos=loadPhotos();const cleanPhotos=postPhotos.filter(Boolean);if(cleanPhotos.length)photos[newItem.id]=cleanPhotos;savePhotos(photos);
+  const list=loadUserListings();list.unshift(newItem);saveUserListings(list);
+  closeModal('postModal');showToast('Черновик сохранён','success');
+}
+window.saveAsDraft=saveAsDraft;
+
+function closeModal(id){$(id).classList.remove('open')}
+window.closeModal=closeModal;
+document.querySelectorAll('.modal-overlay').forEach(m=>{m.addEventListener('click',e=>{if(e.target===m)m.classList.remove('open')})});
+
+function getSupportChat() {
+  if (!authData) return null;
+  const chats = loadSupportChats();
+  let chat = chats.find(c => c.userPhone === authData.phone);
+  if (!chat) { chat = { id: 'support-' + authData.phone, userPhone: authData.phone, userName: authData.name || 'Клиент', createdAt: Date.now(), messages: [], status: 'open' }; chats.unshift(chat); saveSupportChats(chats); }
+  return chat;
+}
+function toggleSupport() {
+  if (!authData) { showAuth(); return; }
+  const panel = $('supportPanel');
+  panel.classList.toggle('open');
+  if (panel.classList.contains('open')) {
+    renderSupportMessages();
+    setTimeout(() => $('supportInput').focus(), 100);
+    const chat = getSupportChat();
+    if (chat) {
+      chat.messages.forEach(m => { if (m.from === 'support') m.read = true; });
+      const chats = loadSupportChats(); const idx = chats.findIndex(c => c.id === chat.id); if (idx !== -1) chats[idx] = chat; saveSupportChats(chats);
+      updateSupportBadge();
+    }
+  }
+}
+window.toggleSupport = toggleSupport;
+function renderSupportMessages() {
+  const chat = getSupportChat(); if (!chat) return;
+  const box = $('supportMessages');
+  if (!chat.messages.length) { box.innerHTML = `<div class="support-msg system">👋 Здравствуйте! Чем можем помочь?</div><div class="support-msg support">Мы на связи. Опишите проблему — ответим в течение 5 минут.</div>`; return; }
+  box.innerHTML = chat.messages.map(m => {
+    if (m.from === 'system') return `<div class="support-msg system">${escapeHtml(m.text)}</div>`;
+    return `<div class="support-msg ${m.from === 'user' ? 'me' : 'support'}">${escapeHtml(m.text)}<span class="support-msg-time">${new Date(m.ts).toLocaleTimeString('ru-RU', { hour: '2-digit', minute: '2-digit' })}</span></div>`;
+  }).join('');
+  box.scrollTop = box.scrollHeight; updateSupportBadge();
+}
+function sendSupportMessage() {
+  const inp = $('supportInput'); const text = inp.value.trim(); if (!text) return;
+  const chat = getSupportChat(); if (!chat) return;
+  chat.messages.push({ id: Date.now(), from: 'user', text, ts: Date.now(), read: false });
+  const chats = loadSupportChats(); const idx = chats.findIndex(c => c.id === chat.id); if (idx !== -1) chats[idx] = chat; saveSupportChats(chats);
+  inp.value = ''; renderSupportMessages();
+  setTimeout(() => {
+    const c = getSupportChat(); if (!c) return;
+    c.messages.push({ id: Date.now(), from: 'support', text: 'Спасибо за обращение! Мы получили ваше сообщение и уже разбираемся. Ответим в ближайшее время.', ts: Date.now(), read: false });
+    const cs = loadSupportChats(); const i = cs.findIndex(x => x.id === c.id); if (i !== -1) cs[i] = c; saveSupportChats(cs);
+    renderSupportMessages();
+  }, 1500);
+}
+window.sendSupportMessage = sendSupportMessage;
+function sendQuickSupport(text) { $('supportInput').value = text; sendSupportMessage(); }
+window.sendQuickSupport = sendQuickSupport;
+function updateSupportBadge() {
+  if (!authData) { $('supportBadge').classList.add('hidden'); return; }
+  const chat = getSupportChat(); if (!chat) return;
+  const unread = chat.messages.filter(m => m.from === 'support' && !m.read).length;
+  const badge = $('supportBadge');
+  if (unread > 0) { badge.classList.remove('hidden'); badge.textContent = unread; } else badge.classList.add('hidden');
+}
+
+document.addEventListener('DOMContentLoaded',()=>{
+  applyTheme();applySettings();fillCategorySelect();fillCitySelects();
+  $('citySelect').value=activeCity;
+  updateAuthUI();renderCategories();renderQuickFilters();renderSavedSearches();
+  updateFavBadge();updateChatBadge();route();
+  if(!loadViewed().length)saveViewed([1,3,5]);
+  if('serviceWorker' in navigator){navigator.serviceWorker.register('./sw.js',{scope:'./'}).catch(err=>console.warn('[SW]',err))}
+});
+</script>
+</body>
+</html>
